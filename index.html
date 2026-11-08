@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e3000b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Recept">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Mina recept</title>
+<style>
+:root{--red:#e3000b;--red-d:#b50009;--bg:#f6f3ee;--card:#fff;--ink:#222;--mut:#6b6b6b;--line:#e8e2d9;--ok:#2e7d32}
+*{box-sizing:border-box}
+html{background:#e3000b}body{margin:0;min-height:100vh;overscroll-behavior-y:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.hero{color:#fff;padding:calc(26px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 64px calc(22px + env(safe-area-inset-left));position:relative;overflow:hidden}
+.back{display:inline-block;color:#fff;text-decoration:none;font-weight:600;font-size:14px;background:rgba(255,255,255,.2);border-radius:20px;padding:6px 12px;margin-bottom:14px}
+.tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600;margin:0 6px 10px 0}
+h1{margin:0 0 10px;font-size:26px;line-height:1.2;max-width:560px}
+.sub{margin:0;opacity:.92;font-size:15px;max-width:560px;line-height:1.45}
+.wrap{max-width:720px;margin:-36px auto calc(40px + env(safe-area-inset-bottom));padding:0 16px;position:relative;z-index:1}
+.card{background:var(--card);border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.08);padding:20px;margin-bottom:16px}
+.facts{display:flex;justify-content:space-around;text-align:center}
+.facts div b{display:block;font-size:18px}
+.facts div span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.start{display:block;width:100%;background:var(--red);color:#fff;border:0;border-radius:30px;padding:16px;font-size:17px;font-weight:700;cursor:pointer;margin-top:16px}
+.start:active{background:var(--red-d)}
+.tabs{display:flex;background:#efe9e0;border-radius:30px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:none;padding:11px;border-radius:26px;font-size:15px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px}
+h2{font-size:20px;margin:0}
+.port{display:flex;align-items:center;gap:10px}
+.port button{width:36px;height:36px;border-radius:50%;border:2px solid var(--red);background:#fff;color:var(--red);font-size:20px;font-weight:700;cursor:pointer;line-height:1}
+.port span{font-weight:700;min-width:60px;text-align:center}
+.note{font-size:12px;color:var(--mut);margin:0 0 8px}
+ul.ing{list-style:none;margin:0;padding:0}
+ul.ing li{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+ul.ing li:last-child{border:0}
+.box{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #c9c2b8;display:flex;align-items:center;justify-content:center;margin-top:1px}
+li.done .box{background:var(--ok);border-color:var(--ok)}
+li.done .box:after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+li.done .txt{color:#aaa;text-decoration:line-through}
+.amt{font-weight:700;min-width:78px;display:inline-block}
+.grp{font-size:13px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 2px}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+ol.steps li:last-child{border:0}
+ol.steps li:before{counter-increment:s;content:counter(s);flex:0 0 32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+ol.steps li.done:before{content:"✓";background:var(--ok)}
+ol.steps li.done p{color:#aaa}
+ol.steps p{margin:4px 0 0;line-height:1.5}
+.tbtn{margin-top:8px;border:1.5px solid var(--red);color:var(--red);background:#fff;border-radius:20px;padding:6px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.tips{background:#fff7e6;border-left:4px solid #f0a500}
+.tips p{margin:6px 0;font-size:14px;line-height:1.5}
+.src{font-size:12px;color:var(--mut);text-align:center;line-height:1.5}
+.src a{color:var(--mut)}
+.reset{display:block;margin:0 auto 20px;background:none;border:0;color:var(--mut);text-decoration:underline;font-size:13px;cursor:pointer}
+/* startsida */
+.home .hero{background:linear-gradient(135deg,#e3000b,#c2000a)}
+.rcard{display:flex;gap:16px;align-items:center;text-decoration:none;color:inherit;padding:16px}
+.thumb{flex:0 0 64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px}
+.rcard h3{margin:0 0 6px;font-size:16px;line-height:1.3;font-weight:700}
+.rcard p{margin:0;font-size:13px;color:var(--mut);line-height:1.4}
+.rcard>div:nth-child(2){min-width:0;flex:1}
+.chev{color:var(--red);font-size:24px;font-weight:700;padding-left:4px}
+/* Laga-läge */
+#cook{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;z-index:10}
+#cook.on{display:flex}
+.ctop{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-bottom:1px solid var(--line)}
+.ctop button{border:0;background:#f1ece5;border-radius:20px;padding:8px 14px;font-weight:600;cursor:pointer}
+.bar{height:5px;background:#f1ece5}.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.cbody{flex:1;overflow:auto;padding:24px 22px;max-width:720px;margin:0 auto;width:100%}
+.cnum{color:var(--red);font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+.ctext{font-size:23px;line-height:1.45;margin:10px 0 20px}
+.cing{background:var(--bg);border-radius:12px;padding:12px 16px;margin-bottom:18px}
+.cing b{display:block;font-size:13px;color:var(--mut);margin-bottom:4px;text-transform:uppercase}
+.cing div{font-size:17px;padding:3px 0}
+.timer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tclock{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.timer.ring .tclock{color:var(--red);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.3}}
+.cnav{display:flex;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.cnav button{flex:1;padding:16px;border-radius:30px;font-size:17px;font-weight:700;cursor:pointer;border:2px solid var(--red)}
+#prev{background:#fff;color:var(--red)}#next{background:var(--red);color:#fff}
+#prev:disabled{opacity:.3}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:24px;font-weight:600;display:none;z-index:20}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="cook">
+  <div class="ctop"><button id="close">✕ Stäng</button><span id="cCount" style="font-weight:700"></span><span style="width:70px"></span></div>
+  <div class="bar"><i id="cBar"></i></div>
+  <div class="cbody" id="cBody"></div>
+  <div class="cnav"><button id="prev">‹ Bakåt</button><button id="next">Nästa ›</button></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* q = mängd för basportioner (null = efter smak). Steg: ing = [id] eller [id, andel] */
+const RECIPES={
+ curry:{
+  title:"Sötpotatiscurry med jordnötssmör",
+  emoji:"🍛", color:"linear-gradient(135deg,#e3000b,#c2000a)", thumb:"#ffe3d6",
+  tags:["Vegetariskt","Middag"],
+  desc:"Krämig röd curry med sötpotatis, kikärtor och kokosmjölk – så smakrik att man inte saknar köttet.",
+  time:"ca 35 min", level:"Medel", base:4, portNote:"Originalet anger inte antal portioner – 4 är en uppskattning.",
+  ing:[
+   {g:"Curry",items:[
+    {id:"olja",q:2.5,u:"msk",n:"neutral olja"},
+    {id:"lok",q:1,u:"",n:"gul lök, finhackad"},
+    {id:"vitlok",q:1,u:"msk",n:"vitlök, finhackad (ca 3 klyftor)"},
+    {id:"ingefara",q:1,u:"msk",n:"färsk ingefära, riven"},
+    {id:"curry",q:3,u:"msk",n:"röd currypasta"},
+    {id:"tomat",q:2,u:"msk",n:"tomatpuré"},
+    {id:"sotpot",q:2,u:"",n:"stora sötpotatisar, skalade och tärnade"},
+    {id:"kik",q:1,u:"burk",n:"kikärtor (400 g), avrunna och sköljda"},
+    {id:"buljong",q:3.5,u:"dl",n:"grönsaksbuljong"},
+    {id:"kokos",q:400,u:"ml",n:"kokosmjölk"},
+    {id:"chili",q:0.5,u:"tsk",n:"chiliflakes"},
+    {id:"jordnot",q:2,u:"msk",n:"jordnötssmör"}]},
+   {g:"Smaka av",items:[
+    {id:"soja",q:0.5,u:"msk",n:"vegansk fisksås eller soja (eller efter smak)"},
+    {id:"lime",q:1,u:"",n:"lime, saften"},
+    {id:"spenat",q:5,u:"dl",n:"babyspenat eller sötpotatisblad (ca 60 g)"}]},
+   {g:"Servering",items:[
+    {id:"koriander",q:null,n:"färsk koriander"},
+    {id:"chiliolja",q:null,n:"chiliolja"},
+    {id:"ris",q:null,n:"kokt ris (förslag – inte i originalet)"}]}
+  ],
+  steps:[
+   {t:"Hetta upp oljan i en stor gryta på medelvärme. Fräs löken ca 5 min tills den är mjuk och blank.",ing:["olja","lok"],min:5},
+   {t:"Tillsätt vitlök och ingefära. Fräs 2–3 min till det doftar.",ing:["vitlok","ingefara"],min:3},
+   {t:"Rör ner currypasta och tomatpuré. Fräs 2–3 min så smakerna släpper.",ing:["curry","tomat"],min:3},
+   {t:"Tillsätt sötpotatis, kikärtor, buljong, kokosmjölk och chiliflakes. Rör om, blanda sedan i jordnötssmöret.",ing:["sotpot","kik","buljong","kokos","chili","jordnot"]},
+   {t:"Låt sjuda utan lock 15–20 min, tills sötpotatisen precis är genomkokt.",min:18},
+   {t:"Rör ner fisksås/soja, limesaft och spenat. Låt spenaten sloka. Smaka av.",ing:["soja","lime","spenat"]},
+   {t:"Servera toppad med koriander och chiliolja.",ing:["koriander","chiliolja","ris"]}
+  ],
+  tips:[
+   "<b>Sötpotatisblad</b> är svåra att hitta här – färsk babyspenat funkar perfekt.",
+   "<b>Kolla currypastan:</b> många röda currypastor innehåller räkpasta. Välj en vegansk om det ska vara helt växtbaserat.",
+   "<b>Mått:</b> originalets cups är omräknade (1 cup ≈ 2,4 dl). Kokosmjölken räknas på en burk à 400 ml."
+  ],
+  src:'Recept: Brendan Pang (@brendan_pang på Instagram), översatt och omräknat.'
+ },
+ morotter:{
+  title:"Honung- & balsamicorostade morötter",
+  emoji:"🥕", color:"linear-gradient(135deg,#e8590c,#c2410c)", thumb:"#ffe8d1",
+  tags:["Vegetariskt","Tillbehör"],
+  desc:"Morötter, vitlök och timjan i en glaze av honung och balsamico, rostade tills kanterna karamelliseras. Toppas med getost.",
+  time:"35 min", level:"Enkel", base:4, portNote:"Originalet är för 4 portioner (som tillbehör).",
+  ing:[
+   {g:"Morötter",items:[
+    {id:"morot",q:450,u:"g",n:"färska morötter, skalade (1 lb)"},
+    {id:"olja",q:1,u:"msk",n:"avokadoolja eller olivolja"},
+    {id:"balsam",q:2,u:"msk",n:"balsamvinäger – delas i två lika delar",split:true},
+    {id:"honung",q:2,u:"msk",n:"honung – delas i två lika delar",split:true},
+    {id:"vitlok",q:2,u:"",n:"vitlöksklyftor, finhackade"},
+    {id:"timjan",q:1,u:"tsk",n:"torkad timjan"},
+    {id:"salt",q:0.25,u:"tsk",n:"salt"},
+    {id:"peppar",q:null,n:"nymald svartpeppar, efter smak"}]},
+   {g:"Topping",items:[
+    {id:"getost",q:30,u:"g",n:"smulad getost, valfritt (¼ cup ≈ 0,6 dl)"}]}
+  ],
+  steps:[
+   {t:"Sätt ugnen på 220°C och klä en plåt med bakplåtspapper.",ing:[]},
+   {t:"Skär bort ändarna på morötterna. Skär dem snett i ca 4 cm bitar och lägg i en stor skål. Halvera tjocka bitar på längden.",ing:["morot"]},
+   {t:"Vispa ihop olja, hälften av balsamvinägern och hälften av honungen. Häll över morötterna och tillsätt vitlök, timjan, salt och peppar. Vänd tills allt är täckt.",ing:["olja",["balsam",.5],["honung",.5],"vitlok","timjan","salt","peppar"]},
+   {t:"Lyft över morötterna till plåten med en hålslev och bred ut i ett lager. Spara vätskan i skålen – den ska penslas på senare.",ing:[]},
+   {t:"Rosta ca 15 minuter. Kolla hur de ser ut – ugnar varierar.",min:15},
+   {t:"Pensla den sparade vätskan över morötterna och rosta 5–10 minuter till, tills de är mjuka.",min:8},
+   {t:"Vispa ihop resten av balsamvinägern och honungen och ringla över de heta morötterna. Smaka av med salt och peppar.",ing:[["balsam",.5],["honung",.5]]},
+   {t:"Vänd runt och servera direkt, toppat med getost.",ing:["getost"]}
+  ],
+  tips:[
+   "<b>Häll inte på vätskan från början:</b> den bränns i plåten och hindrar morötterna från att bli krispiga.",
+   "<b>Jämna bitar</b> blir klara samtidigt. Stora morötter kan behöva 25–30 min totalt.",
+   "<b>Använd balsamvinäger, inte balsamicoglaze</b> – glazen är redan sötad och blir för söt.",
+   "<b>Byt ost:</b> fetaost funkar istället för getost. Färsk timjan är fint som garnering.",
+   "<b>Ugn:</b> originalet säger 425°F ≈ 218°C, avrundat till 220°C."
+  ],
+  src:'Recept: <a href="https://kaleforniakravings.com/honey-balsamic-roasted-carrots/">Kalefornia Kravings – Honey Balsamic Roasted Carrots</a>, översatt och omräknat.'
+ }
+};
+
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=id=>document.getElementById(id);
+let R=null,key=null,port=4,doneI,doneS,ALL={};
+
+function nice(x){
+  const fr=[[0.25,"¼"],[0.5,"½"],[0.75,"¾"],[1/3,"⅓"],[2/3,"⅔"]];
+  const w=Math.floor(x+1e-9),r=x-w;
+  if(r<0.08) return String(w||"");
+  for(const [v,s] of fr) if(Math.abs(r-v)<0.08) return (w?w+" ":"")+s;
+  if(r>0.92) return String(w+1);
+  return (Math.round(x*10)/10).toString().replace(".",",");
+}
+function amt(i,f=1){
+  if(i.q==null) return "";
+  let q=i.q*port/R.base*f;
+  if(i.u==="ml") return Math.round(q/50)*50+" ml";
+  if(i.u==="g") return (q>=100?Math.round(q/25)*25:Math.round(q/5)*5)+" g";
+  if(i.u==="dl") return nice(Math.round(q*2)/2)+" dl";
+  if(i.u===""&&q<1&&q>0) return nice(Math.max(.5,Math.round(q*2)/2));
+  if(i.u==="") return nice(Math.round(q*2)/2);
+  return (nice(q)+" "+i.u).trim();
+}
+function sk(s){return "rc_"+key+"_"+s}
+
+function home(){
+  document.title="Mina recept";
+  $("app").innerHTML=`<div class="home"><header class="hero"><span class="tag">Receptsamling</span><h1>Mina recept</h1><p class="sub">Sparade från Instagram – omräknade till svenska mått.</p></header>
+  <main class="wrap">${Object.entries(RECIPES).map(([k,r])=>`<a class="card rcard" href="#${k}"><div class="thumb" style="background:${r.thumb}">${r.emoji}</div><div><h3>${r.title}</h3><p>${r.time} · ${r.tags.join(" · ")}</p></div><span class="chev">›</span></a>`).join("")}</main></div>`;
+  window.scrollTo(0,0);
+}
+
+function recipe(k){
+  key=k;R=RECIPES[k];document.title=R.title;
+  port=store.get(sk("port"))||R.base;doneI=new Set(store.get(sk("i"))||[]);doneS=new Set(store.get(sk("s"))||[]);
+  ALL={};R.ing.forEach(g=>g.items.forEach(i=>ALL[i.id]=i));
+  $("app").innerHTML=`
+  <header class="hero" style="background:${R.color}">
+    <a class="back" href="#">‹ Alla recept</a><br>
+    ${R.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
+    <h1>${R.title}</h1><p class="sub">${R.desc}</p>
+  </header>
+  <main class="wrap">
+    <section class="card">
+      <div class="facts"><div><b>${R.time}</b><span>Tid</span></div><div><b>${R.level}</b><span>Nivå</span></div><div><b id="fPort"></b><span>Portioner</span></div></div>
+      <button class="start" id="startBtn">▶ Börja laga – steg för steg</button>
+    </section>
+    <div class="tabs"><button class="on" data-t="ing">Ingredienser</button><button data-t="how">Gör så här</button></div>
+    <section class="card" id="tab-ing">
+      <div class="hd"><h2>Ingredienser</h2><div class="port"><button id="minus" aria-label="Färre">−</button><span id="pLabel"></span><button id="plus" aria-label="Fler">+</button></div></div>
+      <p class="note">Tryck för att bocka av. ${R.portNote}</p><div id="ingList"></div>
+    </section>
+    <section class="card" id="tab-how" style="display:none">
+      <div class="hd"><h2>Gör så här</h2></div><p class="note">Tryck på ett steg för att markera det som klart.</p><ol class="steps" id="stepList"></ol>
+    </section>
+    <section class="card tips"><h2 style="font-size:17px">Tips</h2>${R.tips.map(t=>`<p>${t}</p>`).join("")}</section>
+    <button class="reset" id="reset">Rensa bockar</button>
+    <p class="src">${R.src}</p>
+  </main>`;
+  $("minus").onclick=()=>{if(port>1){port--;store.set(sk("port"),port);renderIng()}};
+  $("plus").onclick=()=>{if(port<12){port++;store.set(sk("port"),port);renderIng()}};
+  $("startBtn").onclick=()=>openCook(0);
+  $("reset").onclick=()=>{doneI.clear();doneS.clear();store.set(sk("i"),[]);store.set(sk("s"),[]);renderIng();renderSteps()};
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+    $("tab-ing").style.display=b.dataset.t==="ing"?"":"none";
+    $("tab-how").style.display=b.dataset.t==="how"?"":"none";
+  });
+  renderIng();renderSteps();window.scrollTo(0,0);
+}
+function renderIng(){
+  $("pLabel").textContent=port+" port";$("fPort").textContent=port;
+  const el=$("ingList");el.innerHTML="";
+  R.ing.forEach(g=>{
+    const h=document.createElement("div");h.className="grp";h.textContent=g.g;el.appendChild(h);
+    const ul=document.createElement("ul");ul.className="ing";
+    g.items.forEach(i=>{
+      const li=document.createElement("li");if(doneI.has(i.id))li.classList.add("done");
+      li.innerHTML=`<span class="box"></span><span class="txt"><span class="amt">${amt(i)}</span>${i.n}</span>`;
+      li.onclick=()=>{doneI.has(i.id)?doneI.delete(i.id):doneI.add(i.id);store.set(sk("i"),[...doneI]);renderIng()};
+      ul.appendChild(li);
+    });el.appendChild(ul);
+  });
+}
+function renderSteps(){
+  const ol=$("stepList");ol.innerHTML="";
+  R.steps.forEach((s,k)=>{
+    const li=document.createElement("li");if(doneS.has(k))li.classList.add("done");
+    li.innerHTML=`<div><p>${s.t}</p>${s.min?`<button class="tbtn">⏱ ${s.min} min</button>`:""}</div>`;
+    li.onclick=e=>{if(e.target.classList.contains("tbtn")){e.stopPropagation();openCook(k,true);return;}
+      doneS.has(k)?doneS.delete(k):doneS.add(k);store.set(sk("s"),[...doneS]);renderSteps()};
+    ol.appendChild(li);
+  });
+}
+
+// Laga-läge
+let cur=0,timer=null,left=0,wake=null;
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2500)}
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.4,.8].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.3,a.currentTime+d);o.start(a.currentTime+d);o.stop(a.currentTime+d+.25)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function stopTimer(){clearInterval(timer);timer=null}
+function ingLine(x){
+  const [id,f]=Array.isArray(x)?x:[x,1];const i=ALL[id];const a=amt(i,f);
+  const n=f!==1?i.n.replace(/ – delas.*$/,""):i.n;
+  return `<div>${a?`<strong>${a}</strong> `:""}${n}</div>`;
+}
+function renderCook(autoStart){
+  const s=R.steps[cur];
+  $("cCount").textContent=`Steg ${cur+1} av ${R.steps.length}`;
+  $("cBar").style.width=((cur+1)/R.steps.length*100)+"%";
+  let h=`<div class="cnum">Steg ${cur+1}</div><p class="ctext">${s.t}</p>`;
+  if(s.ing&&s.ing.length) h+=`<div class="cing"><b>Du behöver</b>${s.ing.map(ingLine).join("")}</div>`;
+  if(s.min) h+=`<div class="timer" id="tw"><span class="tclock" id="tc">${fmt(s.min*60)}</span><button class="tbtn" id="tgo">Starta timer</button><button class="tbtn" id="treset" style="border-color:#aaa;color:#666">Nollställ</button></div>`;
+  $("cBody").innerHTML=h;
+  $("prev").disabled=cur===0;
+  $("next").textContent=cur===R.steps.length-1?"Klar! ✓":"Nästa ›";
+  if(s.min){
+    left=s.min*60;const go=$("tgo");
+    go.onclick=()=>{if(timer){stopTimer();go.textContent="Fortsätt";return;}
+      go.textContent="Pausa";
+      timer=setInterval(()=>{left--;$("tc").textContent=fmt(Math.max(0,left));
+        if(left<=0){stopTimer();$("tw").classList.add("ring");go.textContent="Klart!";beep();toast("⏰ Tiden är ute!")}},1000)};
+    $("treset").onclick=()=>{stopTimer();left=s.min*60;$("tc").textContent=fmt(left);$("tw").classList.remove("ring");go.textContent="Starta timer"};
+    if(autoStart) go.click();
+  }
+}
+async function openCook(k=0,auto=false){
+  cur=k;stopTimer();$("cook").classList.add("on");document.body.style.overflow="hidden";renderCook(auto);
+  try{wake=await navigator.wakeLock.request("screen")}catch(e){}
+}
+function closeCook(){stopTimer();$("cook").classList.remove("on");document.body.style.overflow="";try{wake&&wake.release()}catch(e){}}
+$("close").onclick=closeCook;
+$("prev").onclick=()=>{if(cur>0){stopTimer();cur--;renderCook()}};
+$("next").onclick=()=>{
+  doneS.add(cur);store.set(sk("s"),[...doneS]);renderSteps();
+  if(cur<R.steps.length-1){stopTimer();cur++;renderCook()}else{closeCook();toast("Smaklig måltid! 🍽️")}
+};
+
+function route(){closeCook();const h=location.hash.slice(1);RECIPES[h]?recipe(h):home()}
+window.addEventListener("hashchange",route);route();
+
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
