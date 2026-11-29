@@ -1,5 +1,5 @@
 // Bumpa VERSION när du ändrar index.html så att telefonen hämtar nya versionen
-const VERSION = "recept-v3";
+const VERSION = "recept-v4";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./ica.json"];
 
 self.addEventListener("install", e => {

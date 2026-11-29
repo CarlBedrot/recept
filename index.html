@@ -192,12 +192,24 @@ ol.steps p{margin:3px 0 0}
 #pick .row[aria-checked="true"] .txt{color:inherit;text-decoration:none}
 #pick .row[aria-checked="false"] .txt{color:var(--done)}
 #toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;display:none;z-index:50;max-width:calc(100% - 32px);text-align:center}
-nav.tabs{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(calc(100% - 28px),480px);display:flex;background:var(--ink);border-radius:30px;padding:10px 8px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
-nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#8d8d86;font-size:12.5px;font-weight:500;position:relative}
-nav.tabs a[aria-current="page"]{color:#fff}
+/* Liquid glass: genomskinlig, suddar och mättar det bakom, ljusa kanter och en glaslins som glider till aktiv flik */
+nav.tabs{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(calc(100% - 28px),480px);display:flex;padding:7px;border-radius:34px;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.16));
+  -webkit-backdrop-filter:blur(16px) saturate(200%) brightness(1.06);backdrop-filter:blur(16px) saturate(200%) brightness(1.06);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.4),inset 0 -10px 20px rgba(255,255,255,.12),0 12px 32px rgba(40,40,30,.16),0 2px 6px rgba(40,40,30,.08)}
+nav.tabs:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 70% at 30% -10%,rgba(255,255,255,.55),transparent 55%),radial-gradient(80% 60% at 90% 120%,rgba(255,255,255,.25),transparent 60%)}
+.lens{position:absolute;top:7px;bottom:7px;left:7px;width:0;border-radius:27px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.4));
+  box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.55),0 4px 14px rgba(40,40,30,.12)}
+.lens.ready{transition:left .5s cubic-bezier(.3,1.35,.5,1),width .5s cubic-bezier(.3,1.35,.5,1),transform .2s}
+nav.tabs:active .lens{transform:scale(1.04,.96)}
+nav.tabs a{flex:1;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;text-decoration:none;color:rgba(28,28,26,.62);font-size:12.5px;font-weight:500;position:relative;transition:color .3s}
+nav.tabs a[aria-current="page"]{color:var(--ink);font-weight:600}
 nav.tabs svg{width:24px;height:24px}
 nav.tabs a[aria-current="page"] svg{fill:currentColor}
-.nb{position:absolute;top:-4px;left:calc(50% + 6px);background:var(--c-lime);color:var(--ink);border-radius:999px;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){nav.tabs{background:rgba(250,252,240,.94)}}
+.nb{position:absolute;top:0;left:calc(50% + 6px);background:var(--c-lime);color:var(--ink);border-radius:999px;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center}
 .nb[hidden]{display:none}
 body.cooking nav.tabs{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -207,6 +219,7 @@ body.cooking nav.tabs{display:none}
 <div id="app"></div>
 
 <nav class="tabs" aria-label="Huvudmeny">
+  <span class="lens" id="lens" aria-hidden="true"></span>
   <a href="#" data-nav="hem"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>upptäck</a>
   <a href="#mina" data-nav="mina"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>mina recept</a>
   <a href="#lista" data-nav="lista"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><path d="M5 7h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M9 7a3 3 0 0 1 6 0" fill="none"/></svg>inköpslista<span class="nb" id="badge" hidden></span></a>
@@ -361,7 +374,10 @@ function amt(i,f=1){
   return (nice(q)+" "+i.u).trim();
 }
 function sk(s){return "rc_"+key+"_"+s}
-function setNav(n){document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.nav===n?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));updateBadge()}
+function setNav(n){document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.nav===n?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));updateBadge();moveLens()}
+function moveLens(){const a=document.querySelector('nav.tabs a[aria-current="page"]'),l=$("lens");if(!a)return;
+  l.style.left=a.offsetLeft+"px";l.style.width=a.offsetWidth+"px";if(!l.classList.contains("ready"))requestAnimationFrame(()=>l.classList.add("ready"))}
+window.addEventListener("resize",moveLens);
 function scrollTop(){window.scrollTo(0,0)}
 
 /* ---------- Tolka ingredienser och steg (ICA, inklistrat) ---------- */
