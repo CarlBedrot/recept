@@ -3,110 +3,205 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e3000b">
+<meta name="theme-color" content="#f3f5ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121714" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Recept">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,400..700&display=swap" rel="stylesheet">
 <title>Mina recept</title>
 <style>
-:root{--red:#e3000b;--red-d:#b50009;--bg:#f6f3ee;--card:#fff;--ink:#222;--mut:#6b6b6b;--line:#e8e2d9;--ok:#2e7d32}
+/* Färg: papper, dill och lingon. Typ: Fraunces (rubriker, laga-läge) + Atkinson Hyperlegible (läsbar på armlängds avstånd i köket). */
+:root{
+  --paper:#f3f5ef;--surface:#fbfcf8;--sunk:#e7ebe2;--ink:#18201b;--mut:#5c6860;--line:#d5dbd1;
+  --dill:#2f5d45;--dill-d:#244936;--dill-soft:#dde8df;--on-dill:#fff;
+  --lingon:#b8323b;--done:#9aa59d;
+  --serif:"Fraunces",Georgia,serif;--sans:"Atkinson Hyperlegible",-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#121714;--surface:#1a211c;--sunk:#232c26;--ink:#e6ece5;--mut:#9aa79e;--line:#2e3831;
+  --dill:#86c29d;--dill-d:#a3d4b5;--dill-soft:#22362a;--on-dill:#0f1a13;--lingon:#ee7b82;--done:#5f6b63}}
+:root[data-theme="dark"]{--paper:#121714;--surface:#1a211c;--sunk:#232c26;--ink:#e6ece5;--mut:#9aa79e;--line:#2e3831;
+  --dill:#86c29d;--dill-d:#a3d4b5;--dill-soft:#22362a;--on-dill:#0f1a13;--lingon:#ee7b82;--done:#5f6b63}
 *{box-sizing:border-box}
-html{background:#e3000b}body{margin:0;min-height:100vh;overscroll-behavior-y:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
-.hero{color:#fff;padding:calc(26px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 64px calc(22px + env(safe-area-inset-left));position:relative;overflow:hidden}
-.back{display:inline-block;color:#fff;text-decoration:none;font-weight:600;font-size:14px;background:rgba(255,255,255,.2);border-radius:20px;padding:6px 12px;margin-bottom:14px}
-.tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600;margin:0 6px 10px 0}
-h1{margin:0 0 10px;font-size:26px;line-height:1.2;max-width:560px}
-.sub{margin:0;opacity:.92;font-size:15px;max-width:560px;line-height:1.45}
-.wrap{max-width:720px;margin:-36px auto calc(40px + env(safe-area-inset-bottom));padding:0 16px;position:relative;z-index:1}
-.card{background:var(--card);border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.08);padding:20px;margin-bottom:16px}
-.facts{display:flex;justify-content:space-around;text-align:center}
-.facts div b{display:block;font-size:18px}
-.facts div span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
-.start{display:block;width:100%;background:var(--red);color:#fff;border:0;border-radius:30px;padding:16px;font-size:17px;font-weight:700;cursor:pointer;margin-top:16px}
-.start:active{background:var(--red-d)}
-.tabs{display:flex;background:#efe9e0;border-radius:30px;padding:4px;margin-bottom:14px}
-.tabs button{flex:1;border:0;background:none;padding:11px;border-radius:26px;font-size:15px;font-weight:600;color:var(--mut);cursor:pointer}
-.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px}
-h2{font-size:20px;margin:0}
-.port{display:flex;align-items:center;gap:10px}
-.port button{width:36px;height:36px;border-radius:50%;border:2px solid var(--red);background:#fff;color:var(--red);font-size:20px;font-weight:700;cursor:pointer;line-height:1}
-.port span{font-weight:700;min-width:60px;text-align:center}
-.note{font-size:12px;color:var(--mut);margin:0 0 8px}
-ul.ing{list-style:none;margin:0;padding:0}
-ul.ing li{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
-ul.ing li:last-child{border:0}
-.box{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #c9c2b8;display:flex;align-items:center;justify-content:center;margin-top:1px}
-li.done .box{background:var(--ok);border-color:var(--ok)}
-li.done .box:after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
-li.done .txt{color:#aaa;text-decoration:line-through}
-.amt{font-weight:700;min-width:78px;display:inline-block}
-.grp{font-size:13px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 2px}
-ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
-ol.steps li{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
-ol.steps li:last-child{border:0}
-ol.steps li:before{counter-increment:s;content:counter(s);flex:0 0 32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
-ol.steps li.done:before{content:"✓";background:var(--ok)}
-ol.steps li.done p{color:#aaa}
-ol.steps p{margin:4px 0 0;line-height:1.5}
-.tbtn{margin-top:8px;border:1.5px solid var(--red);color:var(--red);background:#fff;border-radius:20px;padding:6px 14px;font-weight:600;font-size:14px;cursor:pointer}
-.tips{background:#fff7e6;border-left:4px solid #f0a500}
-.tips p{margin:6px 0;font-size:14px;line-height:1.5}
-.src{font-size:12px;color:var(--mut);text-align:center;line-height:1.5}
+html{background:var(--paper)}
+body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:17px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--dill);outline-offset:2px;border-radius:6px}
+a{color:var(--dill)}
+.page{max-width:680px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;margin:0}
+h1{font-size:40px;line-height:1.05;font-variation-settings:"opsz" 120}
+h2{font-size:23px;line-height:1.2;font-variation-settings:"opsz" 40}
+.lede{color:var(--mut);margin:6px 0 0}
+.muted{color:var(--mut)}
+.small{font-size:15px}
+
+/* Knappar */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px 18px;font-weight:700;font-size:17px;text-decoration:none}
+.btn.primary{background:var(--dill);color:var(--on-dill)}
+.btn.primary:active{background:var(--dill-d)}
+.btn.ghost{background:transparent;color:var(--dill);box-shadow:inset 0 0 0 2px var(--dill)}
+.btn.quiet{background:var(--sunk);color:var(--ink)}
+.btn:disabled{opacity:.4}
+.link{background:none;border:0;padding:6px 0;color:var(--mut);text-decoration:underline;font-size:15px}
+.back{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:6px 0;margin-bottom:14px;color:var(--dill);font-weight:700;text-decoration:none}
+
+/* Startsida */
+.home-head{margin:18px 0 26px}
+.rlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rlist a{display:flex;align-items:center;gap:16px;padding:16px 2px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.tile{flex:0 0 58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:30px}
+.rlist h3{font-size:20px;line-height:1.25;font-variation-settings:"opsz" 30}
+.rlist p{margin:3px 0 0;color:var(--mut);font-size:15px}
+.rlist .grow{flex:1;min-width:0}
+.chev{color:var(--mut);font-size:22px}
+.empty{padding:28px 0;color:var(--mut)}
+
+/* Receptsida */
+.r-head{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center;margin-bottom:14px}
+.r-head .tile{width:76px;height:76px;font-size:40px;border-radius:22px}
+.r-head h1{font-size:31px;line-height:1.12;font-variation-settings:"opsz" 72}
+.desc{margin:0 0 18px;max-width:60ch}
+.facts{display:flex;gap:26px;margin:0 0 20px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts b{display:block;font-size:18px}
+.facts span{font-size:14px;color:var(--mut)}
+.actions{display:grid;gap:10px;margin-bottom:26px}
+.seg{display:flex;background:var(--sunk);border-radius:12px;padding:4px;margin-bottom:18px}
+.seg button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font-weight:700;color:var(--mut)}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.port{display:flex;align-items:center;gap:6px}
+.port button{width:40px;height:40px;border-radius:50%;border:0;background:var(--dill-soft);color:var(--dill);font-size:22px;font-weight:700;line-height:1}
+.port span{min-width:76px;text-align:center;font-weight:700}
+.note{font-size:14px;color:var(--mut);margin:0 0 6px}
+.grp{font-family:var(--serif);font-style:italic;font-weight:500;font-size:19px;margin:20px 0 2px;color:var(--dill)}
+.checks{list-style:none;margin:0;padding:0}
+.row{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 2px}
+.checks li:last-child .row{border-bottom:0}
+.box{flex:0 0 24px;height:24px;margin-top:1px;border-radius:7px;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;transition:background .15s}
+.row[aria-checked="true"] .box{background:var(--dill);box-shadow:none}
+.row[aria-checked="true"] .box:after{content:"";width:6px;height:11px;border:solid var(--on-dill);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.row[aria-checked="true"] .txt{color:var(--done);text-decoration:line-through}
+.checks .txt{display:flex;gap:10px;min-width:0}
+.amt{font-weight:700;flex:0 0 74px}
+.shop .txt{display:block}
+ol.steps{list-style:none;margin:0;padding:0}
+ol.steps .row{gap:16px;padding:16px 2px}
+.num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--dill-soft);color:var(--dill);font-weight:700;display:grid;place-items:center;font-family:var(--serif);font-size:18px}
+.row[aria-checked="true"] .num{background:var(--dill);color:var(--on-dill)}
+.row[aria-checked="true"] p{color:var(--done)}
+ol.steps p{margin:4px 0 0;max-width:60ch}
+.chip{display:inline-flex;align-items:center;gap:6px;margin-top:10px;border:0;border-radius:999px;padding:6px 14px;background:var(--sunk);font-weight:700;font-size:15px}
+.tips{margin-top:28px;padding:18px 20px;border-radius:16px;background:var(--dill-soft)}
+.tips h2{font-size:20px;margin-bottom:6px}
+.tips p{margin:8px 0;font-size:16px;max-width:62ch}
+.foot{margin-top:24px;text-align:center}
+.src{font-size:14px;color:var(--mut);text-align:center;margin:12px 0 0}
 .src a{color:var(--mut)}
-.reset{display:block;margin:0 auto 20px;background:none;border:0;color:var(--mut);text-decoration:underline;font-size:13px;cursor:pointer}
-/* startsida */
-.home .hero{background:linear-gradient(135deg,#e3000b,#c2000a)}
-.rcard{display:flex;gap:16px;align-items:center;text-decoration:none;color:inherit;padding:16px}
-.thumb{flex:0 0 64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px}
-.rcard h3{margin:0 0 6px;font-size:16px;line-height:1.3;font-weight:700}
-.rcard p{margin:0;font-size:13px;color:var(--mut);line-height:1.4}
-.rcard>div:nth-child(2){min-width:0;flex:1}
-.chev{color:var(--red);font-size:24px;font-weight:700;padding-left:4px}
-/* Laga-läge */
-#cook{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;z-index:10}
+
+/* Laga-läge – sidans enda stora gest */
+#cook{position:fixed;inset:0;background:var(--paper);display:none;flex-direction:column;z-index:30}
 #cook.on{display:flex}
-.ctop{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-bottom:1px solid var(--line)}
-.ctop button{border:0;background:#f1ece5;border-radius:20px;padding:8px 14px;font-weight:600;cursor:pointer}
-.bar{height:5px;background:#f1ece5}.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
-.cbody{flex:1;overflow:auto;padding:24px 22px;max-width:720px;margin:0 auto;width:100%}
-.cnum{color:var(--red);font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.05em}
-.ctext{font-size:23px;line-height:1.45;margin:10px 0 20px}
-.cing{background:var(--bg);border-radius:12px;padding:12px 16px;margin-bottom:18px}
-.cing b{display:block;font-size:13px;color:var(--mut);margin-bottom:4px;text-transform:uppercase}
-.cing div{font-size:17px;padding:3px 0}
-.timer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.tclock{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
-.timer.ring .tclock{color:var(--red);animation:bl 1s infinite}
+.ctop{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+.ctop button{border:0;background:var(--sunk);border-radius:999px;padding:8px 16px;font-weight:700}
+.bar{height:4px;background:var(--sunk)}.bar i{display:block;height:100%;background:var(--dill);transition:width .3s}
+.cbody{flex:1;overflow:auto;padding:16px 22px 24px;max-width:720px;margin:0 auto;width:100%}
+.cnum{font-family:var(--serif);font-size:112px;line-height:1;font-weight:300;color:var(--dill);font-variation-settings:"opsz" 144;margin:8px 0 6px}
+.ctext{font-family:var(--serif);font-size:28px;line-height:1.35;font-weight:400;font-variation-settings:"opsz" 36;margin:0 0 24px}
+.cing{border-left:3px solid var(--dill);padding:4px 0 4px 16px;margin-bottom:24px}
+.cing b{display:block;font-size:15px;color:var(--mut);margin-bottom:4px}
+.cing div{font-size:19px;padding:3px 0}
+.timer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tclock{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;min-width:140px}
+.timer.ring .tclock{color:var(--lingon);animation:bl 1s infinite}
 @keyframes bl{50%{opacity:.3}}
-.cnav{display:flex;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-.cnav button{flex:1;padding:16px;border-radius:30px;font-size:17px;font-weight:700;cursor:pointer;border:2px solid var(--red)}
-#prev{background:#fff;color:var(--red)}#next{background:var(--red);color:#fff}
-#prev:disabled{opacity:.3}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:24px;font-weight:600;display:none;z-index:20}
+.cnav{display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.cnav .btn{flex:1}
+
+/* Inköpslista */
+.add{display:flex;gap:8px;margin:20px 0 6px}
+.add input{flex:1;min-width:0;border:0;border-radius:12px;padding:14px 16px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line)}
+.add input:focus{box-shadow:inset 0 0 0 2px var(--dill);outline:none}
+.add button{border:0;border-radius:12px;padding:0 20px;background:var(--dill);color:var(--on-dill);font-weight:700}
+.aisle{margin-top:22px}
+.aisle h2{font-size:20px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.aisle h2 small{font-family:var(--sans);font-size:14px;font-weight:400;color:var(--mut)}
+.shop{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.shop .row{border:0;flex:1}
+.shop .qty{color:var(--mut);font-weight:400;margin-left:6px}
+.shop .from{display:block;font-size:13px;color:var(--mut)}
+.mover{position:relative;flex:0 0 44px;height:44px;display:grid;place-items:center;color:var(--mut)}
+.mover select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.mover svg{width:20px;height:20px}
+.list-foot{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+
+/* Hitta nya */
+.block{margin-top:30px}
+.block h2{margin-bottom:6px}
+.field{display:block;margin:14px 0}
+.field span{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.field input,.field textarea{width:100%;border:0;border-radius:12px;padding:13px 15px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);font-size:16px}
+.field textarea{min-height:150px;resize:vertical;line-height:1.45}
+.field input:focus,.field textarea:focus{box-shadow:inset 0 0 0 2px var(--dill);outline:none}
+.howto{margin:10px 0 0;padding-left:22px;color:var(--mut)}
+.howto li{margin:4px 0}
+.two{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.two .field{margin:0}
+#parsed{display:none}
+#parsed.on{display:block}
+
+/* Arken och toast */
+#sheet{position:fixed;inset:0;background:rgba(10,15,12,.45);display:none;align-items:flex-end;justify-content:center;z-index:40}
+#sheet.on{display:flex}
+.panel{background:var(--paper);width:100%;max-width:680px;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+.panel .btn{margin-top:14px}
+#pick .row[aria-checked="true"] .txt{color:inherit;text-decoration:none}
+#pick .row[aria-checked="false"] .txt{color:var(--done)}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:999px;font-weight:700;display:none;z-index:50;max-width:calc(100% - 32px);text-align:center}
+
+/* Bottenmeny */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;text-decoration:none;color:var(--mut);font-size:13px;font-weight:700;position:relative}
+nav.tabs a[aria-current="page"]{color:var(--dill)}
+nav.tabs svg{width:26px;height:26px}
+.badge[hidden]{display:none}
+.badge{position:absolute;top:2px;left:calc(50% + 8px);background:var(--lingon);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 
-<div id="cook">
-  <div class="ctop"><button id="close">✕ Stäng</button><span id="cCount" style="font-weight:700"></span><span style="width:70px"></span></div>
+<nav class="tabs" aria-label="Huvudmeny">
+  <a href="#" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M9 8h7M9 12h5"/></svg>Recept</a>
+  <a href="#lista" data-nav="lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6h10M11 12h10M11 18h10"/></svg>Inköpslista<span class="badge" id="badge" hidden></span></a>
+  <a href="#ny" data-nav="ny"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg>Hitta nya</a>
+</nav>
+
+<div id="cook" role="dialog" aria-modal="true" aria-label="Laga steg för steg">
+  <div class="ctop"><button id="close">Stäng</button><span id="cCount" style="font-weight:700"></span><span style="width:70px"></span></div>
   <div class="bar"><i id="cBar"></i></div>
   <div class="cbody" id="cBody"></div>
-  <div class="cnav"><button id="prev">‹ Bakåt</button><button id="next">Nästa ›</button></div>
+  <div class="cnav"><button class="btn ghost" id="prev">Bakåt</button><button class="btn primary" id="next">Nästa</button></div>
 </div>
-<div id="toast"></div>
+<div id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
 
 <script>
 /* q = mängd för basportioner (null = efter smak). Steg: ing = [id] eller [id, andel] */
 const RECIPES={
  curry:{
   title:"Sötpotatiscurry med jordnötssmör",
-  emoji:"🍛", color:"linear-gradient(135deg,#e3000b,#c2000a)", thumb:"#ffe3d6",
+  emoji:"🍛", thumb:"#ffe3d6",
   tags:["Vegetariskt","Middag"],
   desc:"Krämig röd curry med sötpotatis, kikärtor och kokosmjölk – så smakrik att man inte saknar köttet.",
   time:"ca 35 min", level:"Medel", base:4, portNote:"Originalet anger inte antal portioner – 4 är en uppskattning.",
@@ -151,7 +246,7 @@ const RECIPES={
  },
  morotter:{
   title:"Honung- & balsamicorostade morötter",
-  emoji:"🥕", color:"linear-gradient(135deg,#e8590c,#c2410c)", thumb:"#ffe8d1",
+  emoji:"🥕", thumb:"#ffe8d1",
   tags:["Vegetariskt","Tillbehör"],
   desc:"Morötter, vitlök och timjan i en glaze av honung och balsamico, rostade tills kanterna karamelliseras. Toppas med getost.",
   time:"35 min", level:"Enkel", base:4, portNote:"Originalet är för 4 portioner (som tillbehör).",
@@ -189,9 +284,16 @@ const RECIPES={
  }
 };
 
+/* ---------- Hjälpare ---------- */
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let R=null,key=null,port=4,doneI,doneS,ALL={};
+const T=s=>R&&R.custom?esc(s):s;           // egna recept är ren text – escapa dem
+function custom(){return store.get("rc_custom")||{}}
+function allRecipes(){const c=custom();Object.values(c).forEach(r=>r.custom=true);return {...RECIPES,...c}}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600)}
+function safeUrl(u){try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:""}catch(e){return ""}}
 
 function nice(x){
   const fr=[[0.25,"¼"],[0.5,"½"],[0.75,"¾"],[1/3,"⅓"],[2/3,"⅔"]];
@@ -208,66 +310,68 @@ function amt(i,f=1){
   if(i.u==="g") return (q>=100?Math.round(q/25)*25:Math.round(q/5)*5)+" g";
   if(i.u==="dl") return nice(Math.round(q*2)/2)+" dl";
   if(i.u===""&&q<1&&q>0) return nice(Math.max(.5,Math.round(q*2)/2));
-  if(i.u==="") return nice(Math.round(q*2)/2);
+  if(i.u===""||i.u==null) return nice(Math.round(q*2)/2);
   return (nice(q)+" "+i.u).trim();
 }
 function sk(s){return "rc_"+key+"_"+s}
+function setNav(n){document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.nav===n?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));updateBadge()}
 
+/* ---------- Startsida ---------- */
 function home(){
-  document.title="Mina recept";
-  $("app").innerHTML=`<div class="home"><header class="hero"><span class="tag">Receptsamling</span><h1>Mina recept</h1><p class="sub">Sparade från Instagram – omräknade till svenska mått.</p></header>
-  <main class="wrap">${Object.entries(RECIPES).map(([k,r])=>`<a class="card rcard" href="#${k}"><div class="thumb" style="background:${r.thumb}">${r.emoji}</div><div><h3>${r.title}</h3><p>${r.time} · ${r.tags.join(" · ")}</p></div><span class="chev">›</span></a>`).join("")}</main></div>`;
+  document.title="Mina recept";setNav("home");R=null;
+  const list=Object.entries(allRecipes());
+  $("app").innerHTML=`<div class="page"><header class="home-head"><h1>Mina recept</h1><p class="lede">${list.length} sparade, omräknade till svenska mått.</p></header>
+  <ul class="rlist">${list.map(([k,r])=>{const e=r.custom?esc:(s=>s);const meta=[r.time,...(r.tags||[]).map(t=>t.toLowerCase())].filter(Boolean).join(", ");
+    return `<li><a href="#${k}"><span class="tile" style="background:${r.thumb||"var(--dill-soft)"}" aria-hidden="true">${r.emoji||"🍽️"}</span><span class="grow"><h3>${e(r.title)}</h3><p>${e(meta.charAt(0).toUpperCase()+meta.slice(1))}</p></span><span class="chev" aria-hidden="true">›</span></a></li>`}).join("")}</ul>
+  <p class="empty small">Vill du ha fler? Hitta ett recept på ICA och lägg till det under <a href="#ny">Hitta nya</a>.</p></div>`;
   window.scrollTo(0,0);
 }
 
+/* ---------- Receptsida ---------- */
 function recipe(k){
-  key=k;R=RECIPES[k];document.title=R.title;
+  key=k;R=allRecipes()[k];document.title=R.title;setNav("home");
   port=store.get(sk("port"))||R.base;doneI=new Set(store.get(sk("i"))||[]);doneS=new Set(store.get(sk("s"))||[]);
   ALL={};R.ing.forEach(g=>g.items.forEach(i=>ALL[i.id]=i));
-  $("app").innerHTML=`
-  <header class="hero" style="background:${R.color}">
-    <a class="back" href="#">‹ Alla recept</a><br>
-    ${R.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
-    <h1>${R.title}</h1><p class="sub">${R.desc}</p>
-  </header>
-  <main class="wrap">
-    <section class="card">
-      <div class="facts"><div><b>${R.time}</b><span>Tid</span></div><div><b>${R.level}</b><span>Nivå</span></div><div><b id="fPort"></b><span>Portioner</span></div></div>
-      <button class="start" id="startBtn">▶ Börja laga – steg för steg</button>
+  const facts=[[R.time,"Tid"],[R.level,"Nivå"]].filter(f=>f[0]);
+  const src=R.custom?(safeUrl(R.url)?`Källa: <a href="${esc(safeUrl(R.url))}" target="_blank" rel="noopener">${esc(new URL(R.url).hostname.replace(/^www\./,""))}</a>`:"Eget recept"):R.src;
+  $("app").innerHTML=`<div class="page">
+    <a class="back" href="#">‹ Alla recept</a>
+    <header class="r-head"><span class="tile" style="background:${R.thumb||"var(--dill-soft)"}" aria-hidden="true">${R.emoji||"🍽️"}</span><h1>${T(R.title)}</h1></header>
+    ${R.desc?`<p class="desc">${T(R.desc)}</p>`:""}
+    <div class="facts">${facts.map(f=>`<div><b>${T(f[0])}</b><span>${f[1]}</span></div>`).join("")}<div><b id="fPort"></b><span>Portioner</span></div></div>
+    <div class="actions"><button class="btn primary" id="startBtn">Börja laga, steg för steg</button><button class="btn ghost" id="shopBtn">Lägg till i inköpslistan</button></div>
+    <div class="seg" role="tablist"><button role="tab" aria-selected="true" data-t="ing">Ingredienser</button><button role="tab" aria-selected="false" data-t="how">Gör så här</button></div>
+    <section id="tab-ing">
+      <div class="sec-hd"><h2>Ingredienser</h2><div class="port"><button id="minus" aria-label="Färre portioner">−</button><span id="pLabel"></span><button id="plus" aria-label="Fler portioner">+</button></div></div>
+      <p class="note">Tryck för att bocka av det du har framme. ${T(R.portNote||"")}</p><div id="ingList"></div>
     </section>
-    <div class="tabs"><button class="on" data-t="ing">Ingredienser</button><button data-t="how">Gör så här</button></div>
-    <section class="card" id="tab-ing">
-      <div class="hd"><h2>Ingredienser</h2><div class="port"><button id="minus" aria-label="Färre">−</button><span id="pLabel"></span><button id="plus" aria-label="Fler">+</button></div></div>
-      <p class="note">Tryck för att bocka av. ${R.portNote}</p><div id="ingList"></div>
-    </section>
-    <section class="card" id="tab-how" style="display:none">
-      <div class="hd"><h2>Gör så här</h2></div><p class="note">Tryck på ett steg för att markera det som klart.</p><ol class="steps" id="stepList"></ol>
-    </section>
-    <section class="card tips"><h2 style="font-size:17px">Tips</h2>${R.tips.map(t=>`<p>${t}</p>`).join("")}</section>
-    <button class="reset" id="reset">Rensa bockar</button>
-    <p class="src">${R.src}</p>
-  </main>`;
+    <section id="tab-how" hidden><h2>Gör så här</h2><p class="note">Tryck på ett steg när det är klart.</p><ol class="steps" id="stepList"></ol></section>
+    ${R.tips&&R.tips.length?`<section class="tips"><h2>Tips</h2>${R.tips.map(t=>`<p>${T(t)}</p>`).join("")}</section>`:""}
+    <div class="foot"><button class="link" id="reset">Rensa bockar</button>${R.custom?` <button class="link" id="del">Ta bort receptet</button>`:""}</div>
+    <p class="src">${src}</p>
+  </div>`;
   $("minus").onclick=()=>{if(port>1){port--;store.set(sk("port"),port);renderIng()}};
   $("plus").onclick=()=>{if(port<12){port++;store.set(sk("port"),port);renderIng()}};
   $("startBtn").onclick=()=>openCook(0);
+  $("shopBtn").onclick=openShopSheet;
   $("reset").onclick=()=>{doneI.clear();doneS.clear();store.set(sk("i"),[]);store.set(sk("s"),[]);renderIng();renderSteps()};
-  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
-    document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
-    $("tab-ing").style.display=b.dataset.t==="ing"?"":"none";
-    $("tab-how").style.display=b.dataset.t==="how"?"":"none";
+  if(R.custom) $("del").onclick=()=>{if(confirm("Ta bort “"+R.title+"”?")){const c=custom();delete c[k];store.set("rc_custom",c);toast("Receptet är borttaget");location.hash=""}};
+  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-selected",x===b));
+    $("tab-ing").hidden=b.dataset.t!=="ing";$("tab-how").hidden=b.dataset.t!=="how";
   });
   renderIng();renderSteps();window.scrollTo(0,0);
 }
 function renderIng(){
-  $("pLabel").textContent=port+" port";$("fPort").textContent=port;
+  $("pLabel").textContent=port+" port.";$("fPort").textContent=port;
   const el=$("ingList");el.innerHTML="";
   R.ing.forEach(g=>{
-    const h=document.createElement("div");h.className="grp";h.textContent=g.g;el.appendChild(h);
-    const ul=document.createElement("ul");ul.className="ing";
+    if(R.ing.length>1||g.g!=="Ingredienser"){const h=document.createElement("h3");h.className="grp";h.innerHTML=T(g.g);el.appendChild(h)}
+    const ul=document.createElement("ul");ul.className="checks";
     g.items.forEach(i=>{
-      const li=document.createElement("li");if(doneI.has(i.id))li.classList.add("done");
-      li.innerHTML=`<span class="box"></span><span class="txt"><span class="amt">${amt(i)}</span>${i.n}</span>`;
-      li.onclick=()=>{doneI.has(i.id)?doneI.delete(i.id):doneI.add(i.id);store.set(sk("i"),[...doneI]);renderIng()};
+      const li=document.createElement("li");
+      li.innerHTML=`<button class="row" role="checkbox" aria-checked="${doneI.has(i.id)}"><span class="box"></span><span class="txt"><span class="amt">${amt(i)}</span><span>${T(i.n)}</span></span></button>`;
+      li.firstChild.onclick=()=>{doneI.has(i.id)?doneI.delete(i.id):doneI.add(i.id);store.set(sk("i"),[...doneI]);renderIng()};
       ul.appendChild(li);
     });el.appendChild(ul);
   });
@@ -275,41 +379,42 @@ function renderIng(){
 function renderSteps(){
   const ol=$("stepList");ol.innerHTML="";
   R.steps.forEach((s,k)=>{
-    const li=document.createElement("li");if(doneS.has(k))li.classList.add("done");
-    li.innerHTML=`<div><p>${s.t}</p>${s.min?`<button class="tbtn">⏱ ${s.min} min</button>`:""}</div>`;
-    li.onclick=e=>{if(e.target.classList.contains("tbtn")){e.stopPropagation();openCook(k,true);return;}
-      doneS.has(k)?doneS.delete(k):doneS.add(k);store.set(sk("s"),[...doneS]);renderSteps()};
+    const li=document.createElement("li");
+    li.innerHTML=`<div class="row" role="checkbox" tabindex="0" aria-checked="${doneS.has(k)}"><span class="num">${k+1}</span><div><p>${T(s.t)}</p>${s.min?`<button class="chip">⏱ Timer ${s.min} min</button>`:""}</div></div>`;
+    const row=li.firstChild;
+    const tog=()=>{doneS.has(k)?doneS.delete(k):doneS.add(k);store.set(sk("s"),[...doneS]);renderSteps()};
+    row.onclick=e=>{if(e.target.closest(".chip")){openCook(k,true);return}tog()};
+    row.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!e.target.closest(".chip")){e.preventDefault();tog()}};
     ol.appendChild(li);
   });
 }
 
-// Laga-läge
+/* ---------- Laga-läge ---------- */
 let cur=0,timer=null,left=0,wake=null;
-function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2500)}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.4,.8].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.3,a.currentTime+d);o.start(a.currentTime+d);o.stop(a.currentTime+d+.25)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 function stopTimer(){clearInterval(timer);timer=null}
 function ingLine(x){
-  const [id,f]=Array.isArray(x)?x:[x,1];const i=ALL[id];const a=amt(i,f);
+  const [id,f]=Array.isArray(x)?x:[x,1];const i=ALL[id];if(!i)return "";const a=amt(i,f);
   const n=f!==1?i.n.replace(/ – delas.*$/,""):i.n;
-  return `<div>${a?`<strong>${a}</strong> `:""}${n}</div>`;
+  return `<div>${a?`<strong>${a}</strong> `:""}${T(n)}</div>`;
 }
 function renderCook(autoStart){
   const s=R.steps[cur];
   $("cCount").textContent=`Steg ${cur+1} av ${R.steps.length}`;
   $("cBar").style.width=((cur+1)/R.steps.length*100)+"%";
-  let h=`<div class="cnum">Steg ${cur+1}</div><p class="ctext">${s.t}</p>`;
+  let h=`<div class="cnum" aria-hidden="true">${cur+1}</div><p class="ctext">${T(s.t)}</p>`;
   if(s.ing&&s.ing.length) h+=`<div class="cing"><b>Du behöver</b>${s.ing.map(ingLine).join("")}</div>`;
-  if(s.min) h+=`<div class="timer" id="tw"><span class="tclock" id="tc">${fmt(s.min*60)}</span><button class="tbtn" id="tgo">Starta timer</button><button class="tbtn" id="treset" style="border-color:#aaa;color:#666">Nollställ</button></div>`;
-  $("cBody").innerHTML=h;
+  if(s.min) h+=`<div class="timer" id="tw"><span class="tclock" id="tc">${fmt(s.min*60)}</span><button class="chip" id="tgo">Starta timer</button><button class="chip" id="treset">Nollställ</button></div>`;
+  $("cBody").innerHTML=h;$("cBody").scrollTop=0;
   $("prev").disabled=cur===0;
-  $("next").textContent=cur===R.steps.length-1?"Klar! ✓":"Nästa ›";
+  $("next").textContent=cur===R.steps.length-1?"Klar":"Nästa";
   if(s.min){
     left=s.min*60;const go=$("tgo");
     go.onclick=()=>{if(timer){stopTimer();go.textContent="Fortsätt";return;}
       go.textContent="Pausa";
       timer=setInterval(()=>{left--;$("tc").textContent=fmt(Math.max(0,left));
-        if(left<=0){stopTimer();$("tw").classList.add("ring");go.textContent="Klart!";beep();toast("⏰ Tiden är ute!")}},1000)};
+        if(left<=0){stopTimer();$("tw").classList.add("ring");go.textContent="Klart";beep();toast("Tiden är ute")}},1000)};
     $("treset").onclick=()=>{stopTimer();left=s.min*60;$("tc").textContent=fmt(left);$("tw").classList.remove("ring");go.textContent="Starta timer"};
     if(autoStart) go.click();
   }
@@ -323,10 +428,192 @@ $("close").onclick=closeCook;
 $("prev").onclick=()=>{if(cur>0){stopTimer();cur--;renderCook()}};
 $("next").onclick=()=>{
   doneS.add(cur);store.set(sk("s"),[...doneS]);renderSteps();
-  if(cur<R.steps.length-1){stopTimer();cur++;renderCook()}else{closeCook();toast("Smaklig måltid! 🍽️")}
+  if(cur<R.steps.length-1){stopTimer();cur++;renderCook()}else{closeCook();toast("Smaklig måltid!")}
 };
 
-function route(){closeCook();const h=location.hash.slice(1);RECIPES[h]?recipe(h):home()}
+/* ---------- Inköpslista ---------- */
+// Ordnat som man oftast går genom en svensk mataffär.
+const CATS=[["frukt","Frukt och grönt"],["brod","Bröd"],["kott","Kött, fisk och chark"],["mejeri","Mejeri, ost och ägg"],["skafferi","Skafferi"],["kryddor","Kryddor, oljor och såser"],["frys","Frys"],["dryck","Dryck"],["hushall","Hushåll"],["ovrigt","Övrigt"]];
+const KW={
+ frukt:"lök,gul lök,rödlök,vitlök,purjolök,salladslök,schalottenlök,morot,morötter,potatis,sötpotatis,sötpotatisblad,tomat,tomater,körsbärstomat,gurka,paprika,sallad,isbergssallad,spenat,babyspenat,ruccola,grönkål,vitkål,kål,broccoli,blomkål,zucchini,squash,aubergine,svamp,champinjon,kantarell,ingefära,chili,färsk chili,koriander,persilja,dill,basilika,mynta,gräslök,färsk timjan,örter,citron,lime,äpple,banan,avokado,bär,blåbär,hallon,jordgubb,apelsin,päron,mango,vindruvor,selleri,rädisa,rädisor,sparris,rödbeta,rotselleri,palsternacka,fänkål,sugarsnaps,haricots verts,böngroddar".split(","),
+ brod:"bröd,baguette,tortilla,tortillabröd,pitabröd,knäckebröd,bulle,frallor,ciabatta,tunnbröd,hamburgerbröd,surdegsbröd,rostbröd".split(","),
+ kott:"kyckling,kycklingfilé,kycklinglår,kött,färs,nötfärs,blandfärs,fläskfärs,fläsk,fläskfilé,bacon,korv,falukorv,chorizo,skinka,salami,lax,torsk,fisk,räkor,kalkon,biff,entrecote,oxfilé,karré,lamm,sej,tonfisk".split(","),
+ mejeri:"mjölk,grädde,vispgrädde,matlagningsgrädde,crème fraiche,creme fraiche,gräddfil,yoghurt,turkisk yoghurt,kvarg,smör,osaltat smör,ost,riven ost,getost,fetaost,parmesan,mozzarella,halloumi,cheddar,ricotta,ägg,tofu,kesella,keso,färskost,cream cheese,havremjölk,havregrädde,jäst".split(","),
+ skafferi:"pasta,spaghetti,makaroner,penne,lasagneplattor,nudlar,ris,jasminris,basmatiris,risotto,mjöl,vetemjöl,majsstärkelse,maizena,socker,strösocker,farinsocker,florsocker,bakpulver,bikarbonat,havregryn,kikärtor,linser,bönor,svarta bönor,vita bönor,kidneybönor,krossade tomater,passerade tomater,tomatpuré,kokosmjölk,buljong,buljongtärning,fond,nötter,mandel,cashewnötter,jordnötter,valnötter,pinjenötter,jordnötssmör,tahini,honung,sirap,müsli,flingor,quinoa,bulgur,couscous,russin,soltorkade tomater,oliver,kapris,ströbröd,panko,kakao,choklad,vaniljsocker".split(","),
+ kryddor:"salt,flingsalt,peppar,svartpeppar,vitpeppar,kryddpeppar,paprikapulver,rökt paprikapulver,chiliflakes,chilipulver,chiliolja,currypasta,röd currypasta,curry,currypulver,spiskummin,kummin,kanel,kardemumma,oregano,torkad,timjan,torkad timjan,rosmarin,lagerblad,malen koriander,gurkmeja,muskot,soja,sojasås,fisksås,ostronsås,olja,neutral olja,olivolja,rapsolja,sesamolja,avokadoolja,vinäger,vitvinsvinäger,balsamvinäger,balsamico,senap,dijonsenap,ketchup,majonnäs,sambal oelek,sriracha,tabasco,worcestershiresås".split(","),
+ frys:"fryst,frysta,frysta ärtor,ärtor,gröna ärtor,glass,frysta bär,edamame".split(","),
+ dryck:"juice,apelsinjuice,läsk,mineralvatten,kaffe,saft,rödvin,vitt vin,vitvin".split(","),
+ hushall:"bakplåtspapper,aluminiumfolie,folie,plastfolie,diskmedel,tvål,toalettpapper,hushållspapper,påsar,fryspåsar".split(",")
+};
+const BASICS=["salt","peppar","svartpeppar","olja","neutral olja","vatten","olivolja"];
+function guessCat(name){
+  const n=name.toLowerCase().trim();const m=(store.get("rc_catmap")||{})[n];if(m)return m;
+  let best="ovrigt",len=0;
+  for(const [c,ws] of Object.entries(KW))for(const w of ws)if(w.length>len&&n.includes(w)){best=c;len=w.length}
+  return best;
+}
+function shopName(n){
+  return n.replace(/\s*\(([^)]*)\)/g,(m,x)=>/\d/.test(x)?m:"").split(/,| – /)[0].replace(/^nymald\s+/i,"").trim();
+}
+function getList(){return store.get("rc_list")||[]}
+function setList(l){store.set("rc_list",l);updateBadge()}
+function updateBadge(){const n=getList().filter(x=>!x.d).length,b=$("badge");b.hidden=!n;b.textContent=n}
+function addItems(items){
+  const l=getList();let added=0;
+  items.forEach(it=>{
+    const ex=l.find(x=>!x.d&&x.n.toLowerCase()===it.n.toLowerCase());
+    if(ex){ex.a=[ex.a,it.a].filter(Boolean).join(" + ");if(it.r&&!(ex.r||"").includes(it.r))ex.r=[ex.r,it.r].filter(Boolean).join(", ")}
+    else{l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:it.n,a:it.a||"",c:guessCat(it.n),d:false,r:it.r||""});}
+    added++;
+  });
+  setList(l);return added;
+}
+function openShopSheet(){
+  const items=[];R.ing.forEach(g=>g.items.forEach(i=>items.push(i)));
+  const p=$("panel");
+  p.innerHTML=`<h2>Lägg till i inköpslistan</h2><p class="note">Bocka ur det du redan har hemma. Mängderna gäller ${port} portioner.</p>
+  <ul class="checks" id="pick">${items.map((i,k)=>{const nm=shopName(i.n);const on=!BASICS.includes(nm.toLowerCase());
+    return `<li><button class="row" role="checkbox" data-k="${k}" aria-checked="${on}"><span class="box"></span><span class="txt"><span class="amt">${amt(i)}</span><span>${esc(nm)}</span></span></button></li>`}).join("")}</ul>
+  <button class="btn primary" id="pickGo"></button><button class="btn quiet" id="pickNo">Avbryt</button>`;
+  const count=()=>{const n=p.querySelectorAll('#pick [aria-checked="true"]').length;$("pickGo").textContent=n?`Lägg till ${n} ${n===1?"vara":"varor"}`:"Inget valt";$("pickGo").disabled=!n};
+  p.querySelectorAll("#pick .row").forEach(b=>b.onclick=()=>{b.setAttribute("aria-checked",b.getAttribute("aria-checked")!=="true");count()});
+  $("pickNo").onclick=closeSheet;
+  $("pickGo").onclick=()=>{
+    const sel=[...p.querySelectorAll('#pick [aria-checked="true"]')].map(b=>items[+b.dataset.k]);
+    const n=addItems(sel.map(i=>({n:shopName(i.n),a:amt(i),r:R.title})));
+    closeSheet();toast(`${n} ${n===1?"vara":"varor"} tillagda i inköpslistan`);
+  };
+  count();$("sheet").classList.add("on");$("panel").scrollTop=0;$("pickGo").focus({preventScroll:true});
+}
+function closeSheet(){$("sheet").classList.remove("on")}
+$("sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeCook()}});
+
+const MOVE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>';
+function shopping(){
+  document.title="Inköpslista";setNav("lista");R=null;
+  $("app").innerHTML=`<div class="page"><header class="home-head" style="margin-bottom:0"><h1>Inköpslista</h1><p class="lede">Sorterad efter hur du går i butiken.</p></header>
+  <form class="add" id="addF"><input id="addI" placeholder="Lägg till vara, t.ex. mjölk" aria-label="Ny vara" autocomplete="off" enterkeyhint="done"><button>Lägg till</button></form>
+  <div id="aisles"></div></div>`;
+  $("addF").onsubmit=e=>{e.preventDefault();const v=$("addI").value.trim();if(!v)return;
+    const m=v.match(/^(.*?)\s+(\d+(?:[.,]\d+)?\s*(?:st|g|kg|hg|l|dl|ml|förp|paket|burk)?)$/i);
+    addItems([m?{n:m[1],a:m[2]}:{n:v}]);$("addI").value="";renderShop();$("addI").focus()};
+  renderShop();window.scrollTo(0,0);
+}
+function renderShop(){
+  const l=getList(),el=$("aisles");
+  if(!l.length){el.innerHTML=`<p class="empty">Listan är tom. Skriv en vara ovan, eller öppna ett recept och välj <b>Lägg till i inköpslistan</b>.</p>`;return}
+  const opts=CATS.map(([c,t])=>`<option value="${c}">${t}</option>`).join("");
+  el.innerHTML=CATS.map(([c,title])=>{
+    const its=l.filter(x=>x.c===c);if(!its.length)return "";
+    its.sort((a,b)=>a.d-b.d);
+    const left=its.filter(x=>!x.d).length;
+    return `<section class="aisle"><h2>${title}<small>${left?left+" kvar":"klart"}</small></h2><ul class="checks">${its.map(x=>`<li class="shop">
+      <button class="row" role="checkbox" data-id="${x.id}" aria-checked="${x.d}"><span class="box"></span><span class="txt">${esc(x.n)}${x.a?`<span class="qty">${esc(x.a)}</span>`:""}${x.r?`<span class="from">${esc(x.r)}</span>`:""}</span></button>
+      <label class="mover" title="Flytta till annan avdelning">${MOVE_ICON}<select data-id="${x.id}" aria-label="Avdelning för ${esc(x.n)}">${opts.replace(`value="${c}"`,`value="${c}" selected`)}</select></label></li>`).join("")}</ul></section>`;
+  }).join("")+`<div class="list-foot"><button class="link" id="clrDone">Ta bort avbockade</button><button class="link" id="clrAll">Töm listan</button></div>`;
+  el.querySelectorAll(".row").forEach(b=>b.onclick=()=>{const l=getList(),x=l.find(i=>i.id===b.dataset.id);x.d=!x.d;setList(l);renderShop()});
+  el.querySelectorAll("select").forEach(s=>s.onchange=()=>{const l=getList(),x=l.find(i=>i.id===s.dataset.id);x.c=s.value;setList(l);
+    const m=store.get("rc_catmap")||{};m[x.n.toLowerCase()]=s.value;store.set("rc_catmap",m);   // kom ihåg till nästa gång
+    toast(`${x.n} ligger nu under ${CATS.find(c=>c[0]===s.value)[1].toLowerCase()}`);renderShop()});
+  $("clrDone").onclick=()=>{setList(getList().filter(x=>!x.d));renderShop()};
+  $("clrAll").onclick=()=>{if(confirm("Tömma hela inköpslistan?")){setList([]);renderShop()}};
+}
+
+/* ---------- Hitta nya / importera ---------- */
+const FR={"½":.5,"¼":.25,"¾":.75,"⅓":1/3,"⅔":2/3};
+const UNIT_RE="kg|hg|g|l|dl|cl|ml|msk|tsk|krm|st|burkar|burk|förp|paket|pkt|klyftor|klyfta|knippen|knippe|krukor|kruka|skivor|skiva|nypa";
+const QRE=new RegExp("^(\\d+[.,]\\d+|\\d+\\s*\\/\\s*\\d+|\\d+\\s*[½¼¾⅓⅔]|[½¼¾⅓⅔]|\\d+)(?:\\s*[-–]\\s*(\\d+(?:[.,]\\d+)?))?\\s*(?:("+UNIT_RE+")\\.?(?=\\s|$))?\\s*(.*)$","i");
+function num(s){s=s.replace(/\s/g,"").replace(",",".");if(s.includes("/")){const [a,b]=s.split("/");return +a/+b}
+  const m=s.match(/^(\d*)([½¼¾⅓⅔])$/);if(m)return (+m[1]||0)+FR[m[2]];return parseFloat(s)}
+function parseIng(line,idx){
+  const m=line.match(QRE);if(!m||!m[4])return {id:"i"+idx,q:null,n:line};
+  let q=num(m[1]);if(m[2])q=(q+num(m[2]))/2;let u=(m[3]||"").toLowerCase();if(u==="st")u="";
+  return {id:"i"+idx,q,u,n:m[4]};
+}
+function stepMin(t){const m=t.match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*(min\b|minuter|timme|timmar|tim\b)/i);if(!m)return 0;
+  let v=m[2]?(+m[1]+ +m[2])/2:+m[1];if(/^t/i.test(m[3]))v*=60;return Math.round(v)}
+const ING_H=/^(ingredienser|ingredients|du behöver)\b/i, STEP_H=/^(gör så här|så här gör du|instruktioner|tillagning|gör så|instructions|method)\b/i,
+      STOP=/^(tips|näringsvärde|näring|betyg|kommentarer|relaterade|fler recept|liknande recept|dela|skriv ut|annons)/i,
+      JUNK=/^(portioner|\d+\s*portioner|minska|öka|handla|lägg (till )?i inköpslista|köp ingredienser|visa|spara|\d+\s*(min|minuter)$)/i;
+function parseRecipeText(text){
+  const lines=text.split(/\r?\n/).map(s=>s.replace(/^[•·\-*▢☐\s]+/,"").trim()).filter(Boolean);
+  const pm=text.match(/(\d+)\s*(portioner|port\b|personer|pers\b)/i);
+  const tm=text.match(/(\d+)\s*(min\b|minuter)|(under|över|ca)\s+(\d+)\s*min/i);
+  let ii=lines.findIndex(l=>ING_H.test(l)),si=lines.findIndex(l=>STEP_H.test(l));
+  let ing=[],steps=[];
+  const cut=a=>{const k=a.findIndex(l=>STOP.test(l));return k<0?a:a.slice(0,k)};
+  if(ii>=0&&si>ii){ing=lines.slice(ii+1,si);steps=cut(lines.slice(si+1))}
+  else if(si>=0&&ii>si){steps=lines.slice(si+1,ii);ing=cut(lines.slice(ii+1))}
+  else{lines.forEach(l=>{if(QRE.test(l)&&l.length<70&&QRE.exec(l)[4])ing.push(l);else if(l.length>45)steps.push(l)})}
+  // "2 dl" på en rad och "grädde" på nästa → slå ihop
+  ing=ing.filter(l=>!JUNK.test(l));
+  const joined=[];for(let k=0;k<ing.length;k++){const m=ing[k].match(QRE),nx=ing[k+1];
+    if(m&&!m[4]){if(nx&&!/^[\d½¼¾⅓⅔]/.test(nx)){joined.push(ing[k]+" "+nx);k++}else if(m[3])joined.push(ing[k]);/* annars: ett ensamt tal, t.ex. portionsväljaren */}
+    else joined.push(ing[k])}
+  ing=joined;
+  steps=steps.filter(l=>!JUNK.test(l)).map(l=>l.replace(/^(steg\s*)?\d+[.):]?\s+/i,""));
+  const head=lines.slice(0,Math.max(ii,si,1)).filter(l=>l.length>3&&l.length<90&&!JUNK.test(l)&&!/^(recept|ica|meny|logga in|sök)$/i.test(l)&&!/^\d/.test(l));
+  const title=head.sort((a,b)=>b.length-a.length)[0]||"";
+  return {title,base:pm?Math.min(12,+pm[1]):4,time:tm?(tm[1]||tm[4])+" min":"",ing,steps};
+}
+function titleFromUrl(u){try{const p=new URL(u).pathname.split("/").filter(Boolean).pop()||"";const s=p.replace(/-\d+$/,"").replace(/-/g," ");return s?s[0].toUpperCase()+s.slice(1):""}catch(e){return ""}}
+const EMOJI=[["kyckling","🍗"],["lax","🐟"],["fisk","🐟"],["torsk","🐟"],["räk","🦐"],["pasta","🍝"],["spaghetti","🍝"],["lasagne","🍝"],["soppa","🍲"],["gryta","🍲"],["curry","🍛"],["sallad","🥗"],["pizza","🍕"],["tacos","🌮"],["burgare","🍔"],["paj","🥧"],["kaka","🍰"],["tårta","🎂"],["bullar","🥐"],["bröd","🍞"],["pannkak","🥞"],["ris","🍚"],["köttbullar","🍖"],["biff","🥩"],["potatis","🥔"],["morot","🥕"],["svamp","🍄"],["ägg","🍳"]];
+const TINTS=["#ffe3d6","#ffe8d1","#e2efd9","#dcebf2","#f3e3f0","#f5edc9"];
+
+function find(){
+  document.title="Hitta nya recept";setNav("ny");R=null;
+  $("app").innerHTML=`<div class="page"><header class="home-head" style="margin-bottom:0"><h1>Hitta nya</h1><p class="lede">Leta bland ICA:s recept och spara de du gillar här.</p></header>
+  <section class="block"><h2>Sök hos ICA</h2>
+    <form class="add" id="icaF"><input id="icaQ" placeholder="t.ex. vegetarisk lasagne" aria-label="Sök recept hos ICA" enterkeyhint="search"><button>Sök</button></form>
+    <p class="small muted">Öppnar sökresultat från ica.se i en ny flik. <a href="https://www.ica.se/recept/" target="_blank" rel="noopener">Bläddra på ica.se/recept</a></p>
+  </section>
+  <section class="block"><h2>Spara ett recept</h2>
+    <ol class="howto"><li>Öppna receptet på ica.se (eller någon annan sida).</li><li>Markera allt från rubriken ner till sista steget och kopiera.</li><li>Klistra in här och tryck <b>Läs in receptet</b>.</li></ol>
+    <label class="field"><span>Länk till receptet (valfritt)</span><input id="impUrl" type="url" inputmode="url" placeholder="https://www.ica.se/recept/…"></label>
+    <label class="field"><span>Receptets text</span><textarea id="impTxt" placeholder="Klistra in här"></textarea></label>
+    <button class="btn ghost" id="impParse">Läs in receptet</button>
+    <div id="parsed">
+      <p class="note" style="margin-top:20px">Kolla att allt ser rätt ut. En ingrediens eller ett steg per rad.</p>
+      <label class="field"><span>Namn</span><input id="pTitle"></label>
+      <div class="two"><label class="field"><span>Tid</span><input id="pTime" placeholder="t.ex. 30 min"></label><label class="field"><span>Portioner</span><input id="pBase" type="number" min="1" max="12" inputmode="numeric"></label></div>
+      <label class="field"><span>Ingredienser</span><textarea id="pIng"></textarea></label>
+      <label class="field"><span>Gör så här</span><textarea id="pSteps" style="min-height:200px"></textarea></label>
+      <button class="btn primary" id="impSave">Spara receptet</button>
+    </div>
+  </section></div>`;
+  $("icaF").onsubmit=e=>{e.preventDefault();const q=$("icaQ").value.trim();if(!q)return;
+    window.open("https://www.google.com/search?q="+encodeURIComponent("site:ica.se/recept "+q),"_blank","noopener")};
+  $("impParse").onclick=()=>{
+    const t=$("impTxt").value;if(!t.trim()){toast("Klistra in receptets text först");$("impTxt").focus();return}
+    const r=parseRecipeText(t);
+    $("pTitle").value=r.title||titleFromUrl($("impUrl").value);$("pTime").value=r.time;$("pBase").value=r.base;
+    $("pIng").value=r.ing.join("\n");$("pSteps").value=r.steps.join("\n");
+    $("parsed").classList.add("on");
+    toast(`Hittade ${r.ing.length} ingredienser och ${r.steps.length} steg`);$("pTitle").focus();
+  };
+  $("impSave").onclick=()=>{
+    const title=$("pTitle").value.trim(),ingL=$("pIng").value.split("\n").map(s=>s.trim()).filter(Boolean),stL=$("pSteps").value.split("\n").map(s=>s.trim()).filter(Boolean);
+    if(!title){toast("Ge receptet ett namn");$("pTitle").focus();return}
+    if(!ingL.length&&!stL.length){toast("Lägg till minst en ingrediens eller ett steg");return}
+    const items=ingL.map(parseIng);
+    // Koppla ingredienser till steg: ordstammar (början av ordet, och slutet av långa sammansatta ord)
+    const STOPW=new Set("och med eller till efter smak färsk färska gärna hackad riven torkad stor stora liten små".split(" "));
+    const stems=items.map(i=>(i.n.split(/,| – |\(/)[0].toLowerCase().match(/[a-zåäöéü]{3,}/g)||[]).filter(w=>!STOPW.has(w)).flatMap(w=>w.length>8?[w.slice(0,6),w.slice(-6)]:[w.slice(0,6)]));
+    const steps=stL.map(t=>{const lo=t.toLowerCase();return {t,min:stepMin(t),ing:items.filter((i,k)=>stems[k].some(w=>lo.includes(w))).map(i=>i.id)}});
+    const lo=title.toLowerCase(),em=(EMOJI.find(([w])=>lo.includes(w))||[0,"🍽️"])[1];
+    const c=custom(),k="c"+Date.now().toString(36);
+    c[k]={title,emoji:em,thumb:TINTS[Object.keys(c).length%TINTS.length],tags:[/ica\.se/.test($("impUrl").value)?"Från ICA":"Importerat"],desc:"",
+      time:$("pTime").value.trim(),level:"",base:Math.max(1,Math.min(12,+$("pBase").value||4)),portNote:"",url:safeUrl($("impUrl").value.trim()),
+      ing:[{g:"Ingredienser",items}],steps,tips:[]};
+    store.set("rc_custom",c);toast("Receptet är sparat");location.hash=k;
+  };
+  window.scrollTo(0,0);
+}
+
+/* ---------- Routing ---------- */
+function route(){closeCook();closeSheet();const h=decodeURIComponent(location.hash.slice(1));
+  if(h==="lista")shopping();else if(h==="ny")find();else if(allRecipes()[h])recipe(h);else home()}
 window.addEventListener("hashchange",route);route();
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
