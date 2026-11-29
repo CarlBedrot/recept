@@ -1,0 +1,104 @@
+// Hämtar receptförslag från ica.se till ica.json.
+// ICA har inget öppet API och blockerar enkla anrop, så vi läser sidorna med en riktig
+// (huvudlös) webbläsare och plockar ut receptets schema.org-data (JSON-LD).
+// Kör: node scripts/hamta-ica.js   (kräver Playwright + Chromium)
+const { chromium } = require("playwright");
+const fs = require("fs");
+const path = require("path");
+
+const KATEGORIER = [
+  ["middag", "Middag", "/recept/middag/"],
+  ["snabbt", "Snabbt", "/recept/under-30-minuter/"],
+  ["vego", "Vegetariskt", "/recept/vegetarisk/"],
+  ["kyckling", "Kyckling", "/recept/kyckling/"],
+  ["soppa", "Soppa", "/recept/soppa/"],
+  ["gryta", "Gryta", "/recept/gryta/"],
+  ["lunch", "Lunch", "/recept/snabb/lunch/"],
+  ["husman", "Husman", "/recept/husmanskost/"],
+  ["bakverk", "Bakat", "/recept/bakverk/"],
+];
+const PER_KATEGORI = Number(process.env.PER_KATEGORI || 12);
+const BAS = "https://www.ica.se";
+const sov = ms => new Promise(r => setTimeout(r, ms));
+
+function minuter(iso) {
+  const m = /PT(?:(\d+)H)?(?:(\d+)M)?/.exec(iso || "");
+  return m ? (+m[1] || 0) * 60 + (+m[2] || 0) : 0;
+}
+function steg(instr) {
+  const ut = [];
+  (function gå(x) {
+    if (!x) return;
+    if (typeof x === "string") return x.split(/\n+/).forEach(s => s.trim() && ut.push(s.trim()));
+    if (Array.isArray(x)) return x.forEach(gå);
+    if (x.itemListElement) return gå(x.itemListElement);
+    if (x.text) ut.push(String(x.text).trim());
+  })(instr);
+  return ut;
+}
+const tal = s => { const m = /([\d.,]+)/.exec(s || ""); return m ? Math.round(parseFloat(m[1].replace(",", "."))) : null; };
+const städa = s => String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+
+(async () => {
+  const webbläsare = await chromium.launch();
+  const sida = await webbläsare.newPage({ locale: "sv-SE" });
+  const länkar = new Map(); // url -> [kategorier]
+
+  for (const [id, , url] of KATEGORIER) {
+    try {
+      const svar = await sida.goto(BAS + url, { waitUntil: "domcontentloaded", timeout: 45000 });
+      await sida.waitForTimeout(1500);
+      if (svar.status() !== 200) { console.warn("Hoppar över", url, svar.status()); continue; }
+      const hittade = await sida.$$eval('a[href*="/recept/"]', as =>
+        [...new Set(as.map(a => a.href.split("?")[0]).filter(h => /-\d{3,}\/?$/.test(h)))]);
+      hittade.slice(0, PER_KATEGORI).forEach(h => länkar.set(h, [...(länkar.get(h) || []), id]));
+      console.log(url, hittade.length, "recept");
+    } catch (e) { console.warn("Fel på", url, e.message); }
+    await sova(700);
+  }
+
+  const recept = [];
+  for (const [url, kats] of länkar) {
+    try {
+      const svar = await sida.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+      if (svar.status() !== 200) { console.warn(svar.status(), url); continue; }
+      const block = await sida.$$eval('script[type="application/ld+json"]', s => s.map(x => x.textContent));
+      let r = null;
+      for (const b of block) {
+        try {
+          const j = JSON.parse(b);
+          r = [].concat(j["@graph"] || j).find(x => [].concat(x["@type"]).includes("Recipe"));
+          if (r) break;
+        } catch (e) {}
+      }
+      if (!r || !r.recipeIngredient || !r.recipeInstructions) { console.warn("Ingen receptdata:", url); continue; }
+      const idm = /-(\d+)\/?$/.exec(url);
+      const n = r.nutrition || {};
+      recept.push({
+        id: idm[1],
+        title: städa(r.name),
+        desc: städa(r.description),
+        img: [].concat(r.image || [])[0] ? String([].concat(r.image)[0].url || [].concat(r.image)[0]) : "",
+        url,
+        rating: r.aggregateRating ? Math.round(r.aggregateRating.ratingValue * 10) / 10 : null,
+        votes: r.aggregateRating ? r.aggregateRating.reviewCount || r.aggregateRating.ratingCount || 0 : 0,
+        min: minuter(r.totalTime || r.cookTime),
+        yield: städa([].concat(r.recipeYield || [])[0] || ""),
+        kcal: tal(n.calories), protein: tal(n.proteinContent), fat: tal(n.fatContent), carbs: tal(n.carbohydrateContent),
+        cats: kats,
+        ing: r.recipeIngredient.map(städa).filter(Boolean),
+        steps: steg(r.recipeInstructions),
+      });
+      console.log("✓", recept.at(-1).title);
+    } catch (e) { console.warn("Fel på", url, e.message); }
+    await sova(500);
+  }
+  await webbläsare.close();
+
+  if (recept.length < 10) { console.error("För få recept hämtade (" + recept.length + "), skriver inte över ica.json"); process.exit(1); }
+  const ut = { updated: new Date().toISOString().slice(0, 10), categories: KATEGORIER.map(([id, namn]) => ({ id, namn })), recipes: recept };
+  fs.writeFileSync(path.join(__dirname, "..", "ica.json"), JSON.stringify(ut));
+  console.log("Klart:", recept.length, "recept");
+})();
+
+async function sova(ms) { return sov(ms); }
