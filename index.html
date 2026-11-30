@@ -45,7 +45,7 @@ h2{font-size:22px;line-height:1.2}
 .cats{display:flex;gap:16px;overflow-x:auto;margin:4px -18px 18px;padding:12px 22px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
 .cats::-webkit-scrollbar{display:none}
 .cat{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--mut);font-size:14px;scroll-snap-align:start}
-.cat .ci{width:68px;height:68px;border-radius:50%;overflow:hidden;background:#fff;display:grid;place-items:center;font-size:30px;box-shadow:0 6px 14px rgba(60,70,20,.14);transition:transform .2s}
+.cat .ci{position:relative;width:68px;height:68px;border-radius:50%;overflow:hidden;background:#fff;display:grid;place-items:center;font-size:30px;box-shadow:0 6px 14px rgba(60,70,20,.14);transition:transform .2s}
 .cat img{width:100%;height:100%;object-fit:cover}
 .cat[aria-pressed="true"]{color:var(--ink);font-weight:700}
 .cat[aria-pressed="true"] .ci{transform:scale(1.14);box-shadow:0 0 0 3px var(--ink),0 8px 18px rgba(60,70,20,.2)}
@@ -214,11 +214,27 @@ nav.tabs a[aria-current="page"] svg{fill:currentColor}
 .nb{position:absolute;top:0;left:calc(50% + 6px);background:var(--c-lime);color:var(--ink);border-radius:999px;font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center}
 .nb[hidden]{display:none}
 body.cooking nav.tabs{display:none}
+/* Laddning: skimrande skelett och bilder som tonar in */
+@keyframes shim{from{background-position:150% 0}to{background-position:-50% 0}}
+.sk{position:relative}
+.sk:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%) 0 0/250% 100%;animation:shim 1.4s ease-in-out infinite}
+.skl{display:block;height:14px;border-radius:8px;background:rgba(255,255,255,.6);overflow:hidden}
+.rc .badge{z-index:1}
+img.lz{opacity:0;transition:opacity .4s ease}
+img.lz.in{opacity:1}
+.skel .rc .ph{background:var(--tint)}
+.rc .ph.sk:before{content:"";position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:196px;height:196px;border-radius:50%;background:rgba(255,255,255,.55)}
+.skel .rc .ph.sk:before{content:none}
+.skel .ph .ring{position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:196px;height:196px;border-radius:50%;background:rgba(255,255,255,.55)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="page" aria-busy="true" aria-label="Laddar recept">
+  <div class="cats" aria-hidden="true"><span class="cat"><span class="ci sk"></span><span class="skl sk" style="width:40px"></span></span><span class="cat"><span class="ci sk"></span><span class="skl sk" style="width:52px"></span></span><span class="cat"><span class="ci sk"></span><span class="skl sk" style="width:46px"></span></span><span class="cat"><span class="ci sk"></span><span class="skl sk" style="width:60px"></span></span><span class="cat"><span class="ci sk"></span><span class="skl sk" style="width:50px"></span></span></div>
+  <div class="listhd"><span class="skl sk" style="width:150px;height:30px"></span></div>
+  <div class="cards skel" aria-hidden="true"><div class="rc" style="--tint:#e2d2fb"><div class="ph sk"><span class="ring"></span></div><span class="skl sk" style="width:68%;height:22px;margin:16px 8px 8px"></span><span class="skl sk" style="width:88%;margin:0 8px"></span></div><div class="rc" style="--tint:#ffd8c4"><div class="ph sk"><span class="ring"></span></div><span class="skl sk" style="width:60%;height:22px;margin:16px 8px 8px"></span><span class="skl sk" style="width:80%;margin:0 8px"></span></div></div>
+</div></div>
 
 <nav class="tabs" aria-label="Huvudmeny">
   <span class="lens" id="lens" aria-hidden="true"></span>
@@ -423,11 +439,17 @@ function allRecipes(){
   ICA.recipes.forEach((x,n)=>out["ica"+x.id]=fromIca(x,n));
   return out;
 }
+let icaState="laddar";
 async function loadIca(){
   try{const r=await fetch("ica.json");if(r.ok)ICA=await r.json()}catch(e){}
+  icaState=ICA.recipes.length?"ok":"fel";
 }
 
 /* ---------- Receptkort ---------- */
+// Bild som tonar in när den laddats; föräldern skimrar tills dess
+function lz(src,alt,eager){return `<img class="lz" src="${esc(src)}" alt="${esc(alt)}"${eager?"":` loading="lazy"`} decoding="async" onload="imgIn(this)" onerror="imgIn(this,1)">`}
+function imgIn(i,err){i.parentNode.classList.remove("sk");if(!err)i.classList.add("in")}
+const SKEL_CARDS=n=>`<div class="cards skel" aria-hidden="true">${Array.from({length:n},(_,k)=>`<div class="rc" style="--tint:${TINTS[k%TINTS.length]}"><div class="ph sk"><span class="ring"></span></div><span class="skl sk" style="width:68%;height:22px;margin:16px 8px 8px"></span><span class="skl sk" style="width:88%;margin:0 8px"></span><div class="chips"><span class="skl sk" style="width:58px;height:26px;border-radius:999px"></span><span class="skl sk" style="width:76px;height:26px;border-radius:999px"></span><span class="skl sk" style="width:70px;height:26px;border-radius:999px"></span></div></div>`).join("")}</div>`;
 function badge(r){
   if(r.votes>=5000)return `<span class="badge">${I.fire}Populär</span>`;
   if(r.cats&&r.cats.includes("husman"))return `<span class="badge">${I.fork}Klassiker</span>`;
@@ -446,10 +468,10 @@ function chips(r){
 }
 function card(k,r,f){
   const src=img(k,r);
-  const ph=src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<span class="emo" aria-hidden="true">${r.emoji||"🍽️"}</span>`;
+  const ph=src?lz(src,""):`<span class="emo" aria-hidden="true">${r.emoji||"🍽️"}</span>`;
   const sub=r.desc?r.desc.split(/(?<=[.!?])\s/)[0]:"";
   return `<article class="rc" style="--tint:${r.tint}">
-    <div class="ph">${ph}${badge(r)}</div>
+    <div class="ph${src?" sk":""}">${ph}${badge(r)}</div>
     ${r.ica?`<button class="heart" data-fav="${k}" aria-pressed="${f.has(k)}" aria-label="Spara ${esc(r.title)}">${I.heart}</button>`:""}
     <h3><a href="#${k}">${P(r,r.title)}</a></h3>${sub?`<p class="d">${P(r,sub)}</p>`:""}
     <div class="chips">${chips(r)}</div></article>`;
@@ -466,7 +488,7 @@ function discover(){
   const cats=[{id:"alla",namn:"Alla"},...(ICA.categories||[])];
   const used=new Set(),firstImg=id=>{const x=ica.find(([k,r])=>(id==="alla"||r.cats.includes(id))&&!used.has(k));if(!x)return "";used.add(x[0]);return x[1].img};
   $("app").innerHTML=`<div class="page">
-    <div class="cats" role="group" aria-label="Kategorier">${cats.map(c=>`<button class="cat" data-c="${c.id}" aria-pressed="${c.id===icaCat}"><span class="ci">${firstImg(c.id)?`<img src="${esc(firstImg(c.id))}" alt="" loading="lazy">`:"🍽️"}</span>${esc(c.namn)}</button>`).join("")}</div>
+    <div class="cats" role="group" aria-label="Kategorier">${cats.map(c=>`<button class="cat" data-c="${c.id}" aria-pressed="${c.id===icaCat}">${(i=>i?`<span class="ci sk">${lz(i,"")}</span>`:`<span class="ci">🍽️</span>`)(firstImg(c.id))}${esc(c.namn)}</button>`).join("")}</div>
     <div class="listhd"><h1 id="cnt"></h1><button class="pillbtn" id="sBtn" aria-expanded="${!!icaQ}">${I.search}Sök</button></div>
     <div class="search${icaQ?" on":""}"><input id="sIn" type="search" placeholder="Sök bland ICA:s recept" value="${esc(icaQ)}" enterkeyhint="search"></div>
     <div class="cards" id="cards"></div>
@@ -477,6 +499,7 @@ function discover(){
     const list=ica.filter(([k,r])=>(icaCat==="alla"||r.cats.includes(icaCat))&&(!q||(r.title+" "+r.desc+" "+r.ing[0].items.map(i=>i.n).join(" ")).toLowerCase().includes(q)));
     const nm=(cats.find(c=>c.id===icaCat)||{}).namn;
     $("cnt").textContent=`${list.length} ${icaCat==="alla"?"recept":nm.toLowerCase()}`;
+    if(!ica.length&&icaState==="laddar"){$("cnt").innerHTML='<span class="skl sk" style="width:150px;height:30px"></span>';$("cards").outerHTML=SKEL_CARDS(3).replace('class="cards','id="cards" class="cards');return}
     $("cards").innerHTML=list.length?list.map(([k,r])=>card(k,r,f)).join(""):
       `<p class="empty">${ica.length?`Inga träffar på “${esc(icaQ)}”. <a href="https://www.google.com/search?q=${encodeURIComponent("site:ica.se/recept "+icaQ)}" target="_blank" rel="noopener">Sök på ica.se istället</a>`:"Kunde inte ladda ICA:s recept. Kolla att du är uppkopplad."}</p>`;
     wireHearts($("cards"));
@@ -515,7 +538,7 @@ function recipe(k){
   const sub=R.desc?R.desc.split(/(?<=[.!?])\s/)[0]:"";
   $("app").innerHTML=`<div class="page">
     <div class="topbar"><a class="circ" href="#${R.ica&&!favs().has(k)?"":"mina"}" aria-label="Tillbaka">${I.back}</a>${R.ica?`<button class="circ" id="favBtn" aria-pressed="${favs().has(k)}" aria-label="Spara receptet">${I.heart}</button>`:`<button class="circ" id="camBtn" aria-label="${src?"Byt bild":"Lägg till bild"}">${I.cam}</button>`}</div>
-    <div class="hero-img">${src?`<img src="${esc(src)}" alt="${esc(R.title)}">`:`<span aria-hidden="true">${R.emoji||"🍽️"}</span>`}</div>
+    <div class="hero-img${src?" sk":""}">${src?lz(src,R.title,true):`<span aria-hidden="true">${R.emoji||"🍽️"}</span>`}</div>
     <h1 class="r-title">${T(R.title)}${R.kcal?`, <span>${R.kcal} kcal</span>`:""}</h1>
     ${sub?`<p class="r-sub">${T(sub)}</p>`:""}
     ${nut}
