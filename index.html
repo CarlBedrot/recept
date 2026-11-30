@@ -384,7 +384,11 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let R=null,key=null,port=4,doneI,doneS,ALL={},ICA={recipes:[],categories:[]};
-const UI=store.get("rc_ui")||{};let icaCat=UI.cat||"alla",icaQ=UI.q||"",FLT=Object.assign({tid:0,kcal:0,kost:"",betyg:0,sort:"pop"},UI.f||{});
+// Kategori, sökning och filter minns bara vid snabba appbyten (under 30 min); annars börjar man om på "Alla".
+const LAST=store.get("rc_last"),FRESH=!!(LAST&&Date.now()-LAST.t<30*60e3);
+const UI=FRESH?(store.get("rc_ui")||{}):{f:{sort:((store.get("rc_ui")||{}).f||{}).sort}};
+let icaCat=UI.cat||"alla",icaQ=UI.q||"",FLT=Object.assign({tid:0,kcal:0,kost:"",betyg:0,sort:"pop"},UI.f||{});
+if(!FLT.sort)FLT.sort="pop";
 function saveUi(){store.set("rc_ui",{cat:icaCat,q:icaQ,f:FLT})}
 const T=s=>R&&R.plain?esc(s):s;            // ICA- och egna recept är ren text
 const P=(r,s)=>r.plain?esc(s):s;
@@ -595,7 +599,7 @@ function discover(){
     <div class="listhd"><h1 id="cnt"></h1><div class="hdbtns"><button class="pillbtn" id="sBtn" aria-expanded="${!!icaQ}" aria-label="Sök">${I.search}</button><button class="pillbtn" id="fBtn">${I.filter}Filter<span class="cnt" id="fCnt" hidden></span></button></div></div>
     <div class="search${icaQ?" on":""}"><input id="sIn" type="search" placeholder="Sök på rätt, ingrediens eller kategori" value="${esc(icaQ)}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"><p class="hint" id="sHint" hidden></p></div>
     <div class="active-f" id="aF"></div>
-    <div class="cards" id="cards"></div>
+    <div class="cards" id="cards"></div><div id="more"></div>
     ${ica.length?`<p class="src">Recept och bilder från <a href="https://www.ica.se/recept/" target="_blank" rel="noopener">ica.se</a>${ICA.updated?", hämtade "+esc(ICA.updated):""}.</p>`:""}
   </div>`;
   const draw=()=>{
@@ -613,10 +617,16 @@ function discover(){
     if(q&&(icaCat!=="alla"||n)){const wide=results(all,"alla",q).length;if(wide>list.length){hint.hidden=false;
       hint.innerHTML=`${wide} träffar om du söker i alla kategorier${n?" utan filter":""}. <button id="widen">Visa alla</button>`;
       $("widen").onclick=()=>{icaCat="alla";Object.assign(FLT,{tid:0,kcal:0,kost:"",betyg:0});saveUi();document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c==="alla"));draw()}}}
-    $("cards").innerHTML=list.length?list.map(([k,r])=>card(k,r,f)).join(""):
+    shown=Math.max(PAGE,Math.ceil((SCR[""]||0)/300)+12);
+    $("cards").innerHTML=list.length?list.slice(0,shown).map(([k,r])=>card(k,r,f)).join(""):
       `<p class="empty">${ica.length?(q?`Inga träffar på “${esc(q)}”. <a href="https://www.google.com/search?q=${encodeURIComponent("site:ica.se/recept "+q)}" target="_blank" rel="noopener">Sök på ica.se istället</a>`:"Inga recept matchar filtren."):"Kunde inte ladda ICA:s recept. Kolla att du är uppkopplad."}</p>`;
-    wireHearts($("cards"));
+    wireHearts($("cards"));curList=list;
   };
+  // Rita fler kort när man närmar sig slutet av listan
+  const PAGE=40;let shown=PAGE,curList=[];
+  const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting||shown>=curList.length)return;
+    const f=favs();$("cards").insertAdjacentHTML("beforeend",curList.slice(shown,shown+PAGE).map(([k,r])=>card(k,r,f)).join(""));shown+=PAGE;wireHearts($("cards"))},{rootMargin:"1200px"});
+  io.observe($("more"));
   document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{icaCat=b.dataset.c;saveUi();document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
   $("sBtn").onclick=()=>{const s=document.querySelector(".search");s.classList.toggle("on");$("sBtn").setAttribute("aria-expanded",s.classList.contains("on"));if(s.classList.contains("on"))$("sIn").focus();else if(icaQ){icaQ="";$("sIn").value="";saveUi();draw()}};
   $("fBtn").onclick=()=>openFilterSheet(draw);
@@ -941,7 +951,7 @@ function addPage(){
 }
 
 /* ---------- Routing ---------- */
-const SCR=store.get("rc_scroll")||{};let curH=null;
+const SCR=FRESH?(store.get("rc_scroll")||{}):{};let curH=null;
 function saveScroll(){if(curH!=null){SCR[curH]=Math.round(scrollY);store.set("rc_scroll",SCR)}}
 function route(){closeCook();closeSheet();saveScroll();const h=decodeURIComponent(location.hash.slice(1));
   if(h==="mina")mine();else if(h==="lista")shopping();else if(h==="ny")addPage();else if(h&&allRecipes()[h])recipe(h);else discover();

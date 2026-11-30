@@ -11,18 +11,29 @@ const path = require("path");
 const BARA_MAT = new Set(["vego", "vegan", "vegopasta"]);
 const INTE_MAT_NAMN = /sås\b|senap\b|knäck|godis|fudge|kola\b|dressing/i;
 const INTE_MAT = /dryck|drink|godis|efterrätt|dessert|fika|bakverk|kaka|sås|dressing|tillbehör|bröd|frukost|mellanmål|snacks|plockmat/i;
+const V = "/recept/vegetarisk/";
 const KATEGORIER = [
-  ["vego", "Vegetariskt", ["/recept/vegetarisk/middag/", "/recept/vegetarisk/huvudratt/", "/recept/vegetarisk/gryta/", "/recept/vegetarisk/wok/", "/recept/vegetarisk/soppa/", "/recept/vegetarisk/", "/recept/linser/"], 50],
-  ["vegan", "Veganskt", ["/recept/vegan/", "/recept/vegan/vegetarisk/"], 30, ["vego"]],
-  ["vegopasta", "Vegopasta", ["/recept/vegetarisk/pasta/", "/recept/vegetarisk/lasagne/"], 18, ["vego"]],
-  ["middag", "Middag", ["/recept/middag/"], 12],
-  ["snabbt", "Snabbt", ["/recept/under-30-minuter/"], 12],
-  ["kyckling", "Kyckling", ["/recept/kyckling/"], 12],
-  ["soppa", "Soppa", ["/recept/soppa/"], 12],
-  ["gryta", "Gryta", ["/recept/gryta/"], 12],
-  ["lunch", "Lunch", ["/recept/snabb/lunch/"], 12],
-  ["husman", "Husman", ["/recept/husmanskost/"], 12],
-  ["bakverk", "Bakat", ["/recept/bakverk/"], 12],
+  ["vego", "Vegetariskt", [V + "middag/", V + "huvudratt/", V + "gryta/", V + "wok/", V + "soppa/", V, "/recept/linser/", V + "sallad/", V + "paj/", V + "indisk/", V + "asiatisk/", V + "italiensk/", V + "tex-mex/", V + "pizza/", V + "gratang/", V + "biffar/", V + "burgare/", V + "risotto/", V + "curry/", V + "bonor/", V + "halloumi/", V + "tofu/", V + "svamp/"], 220],
+  ["vegan", "Veganskt", ["/recept/vegan/", "/recept/vegan/vegetarisk/"], 40, ["vego"]],
+  ["vegopasta", "Vegopasta", [V + "pasta/", V + "lasagne/", V + "gnocchi/", V + "spaghetti/"], 50, ["vego"]],
+  ["middag", "Middag", ["/recept/middag/", "/recept/vardag/", "/recept/huvudratt/"], 50],
+  ["snabbt", "Snabbt", ["/recept/under-30-minuter/", "/recept/snabb/", "/recept/enkel/"], 50],
+  ["kyckling", "Kyckling", ["/recept/kyckling/"], 24],
+  ["fisk", "Fisk", ["/recept/fisk/", "/recept/lax/"], 40],
+  ["fars", "Färs", ["/recept/kott/fars/"], 24],
+  ["pasta", "Pasta", ["/recept/pasta/"], 24],
+  ["asiatiskt", "Asiatiskt", ["/recept/asiatisk/", "/recept/wok/", "/recept/indisk/"], 50],
+  ["italienskt", "Italienskt", ["/recept/italiensk/", "/recept/pizza/"], 40],
+  ["texmex", "Tex-mex", ["/recept/tacos/"], 24],
+  ["soppa", "Soppa", ["/recept/soppa/"], 24],
+  ["gryta", "Gryta", ["/recept/gryta/"], 24],
+  ["sallad", "Sallad", ["/recept/sallad/"], 24],
+  ["paj", "Paj", ["/recept/paj/"], 24],
+  ["lunch", "Lunch", ["/recept/snabb/lunch/"], 24],
+  ["husman", "Husman", ["/recept/husmanskost/"], 24],
+  ["frukost", "Frukost", ["/recept/frukost/"], 20],
+  ["bakverk", "Bakat", ["/recept/bakverk/"], 24],
+  ["efterratt", "Efterrätt", ["/recept/efterratt/"], 20],
 ];
 const BAS = "https://www.ica.se";
 const sov = ms => new Promise(r => setTimeout(r, ms));
@@ -109,7 +120,7 @@ const städa = s => String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ")
   }
   await webbläsare.close();
 
-  if (recept.length < 10) { console.error("För få recept hämtade (" + recept.length + "), skriver inte över ica.json"); process.exit(1); }
+  if (recept.length < 100) { console.error("För få recept hämtade (" + recept.length + "), skriver inte över ica.json"); process.exit(1); }
   const ut = { updated: new Date().toISOString().slice(0, 10), categories: KATEGORIER.map(([id, namn]) => ({ id, namn })), recipes: recept };
   fs.writeFileSync(path.join(__dirname, "..", "ica.json"), JSON.stringify(ut));
   console.log("Klart:", recept.length, "recept");
