@@ -191,6 +191,8 @@ ol.steps p{margin:3px 0 0}
 .panel .btn{margin-top:12px}
 #pick .row[aria-checked="true"] .txt{color:inherit;text-decoration:none}
 #pick .row[aria-checked="false"] .txt{color:var(--done)}
+#upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;border:0;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;color:var(--ink);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(16px) saturate(200%);backdrop-filter:blur(16px) saturate(200%);box-shadow:inset 0 1px 1px #fff,0 8px 24px rgba(0,0,0,.14);white-space:nowrap}
+#upd[hidden]{display:none}
 #toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;display:none;z-index:50;max-width:calc(100% - 32px);text-align:center}
 /* Liquid glass: genomskinlig, suddar och mättar det bakom, ljusa kanter och en glaslins som glider till aktiv flik */
 nav.tabs{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(calc(100% - 28px),480px);display:flex;padding:7px;border-radius:34px;
@@ -234,6 +236,7 @@ body.cooking nav.tabs{display:none}
 </div>
 <div id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
+<button id="upd" hidden>Ny version finns. Tryck för att uppdatera</button>
 <input type="file" id="imgIn" accept="image/*" hidden>
 
 <script>
@@ -345,7 +348,9 @@ const TINTS=["#e2d2fb","#ffd8c4","#cfe6ff","#dcf27c","#fbd6ea","#ffe9a8"];
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let R=null,key=null,port=4,doneI,doneS,ALL={},ICA={recipes:[],categories:[]},icaCat="alla",icaQ="";
+let R=null,key=null,port=4,doneI,doneS,ALL={},ICA={recipes:[],categories:[]};
+const UI=store.get("rc_ui")||{};let icaCat=UI.cat||"alla",icaQ=UI.q||"";
+function saveUi(){store.set("rc_ui",{cat:icaCat,q:icaQ})}
 const T=s=>R&&R.plain?esc(s):s;            // ICA- och egna recept är ren text
 const P=(r,s)=>r.plain?esc(s):s;
 function custom(){return store.get("rc_custom")||{}}
@@ -378,7 +383,6 @@ function setNav(n){document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.
 function moveLens(){const a=document.querySelector('nav.tabs a[aria-current="page"]'),l=$("lens");if(!a)return;
   l.style.left=a.offsetLeft+"px";l.style.width=a.offsetWidth+"px";if(!l.classList.contains("ready"))requestAnimationFrame(()=>l.classList.add("ready"))}
 window.addEventListener("resize",moveLens);
-function scrollTop(){window.scrollTo(0,0)}
 
 /* ---------- Tolka ingredienser och steg (ICA, inklistrat) ---------- */
 const FR={"½":.5,"¼":.25,"¾":.75,"⅓":1/3,"⅔":2/3};
@@ -420,7 +424,7 @@ function allRecipes(){
   return out;
 }
 async function loadIca(){
-  try{const r=await fetch("ica.json",{cache:"no-cache"});if(r.ok)ICA=await r.json()}catch(e){}
+  try{const r=await fetch("ica.json");if(r.ok)ICA=await r.json()}catch(e){}
 }
 
 /* ---------- Receptkort ---------- */
@@ -477,9 +481,9 @@ function discover(){
       `<p class="empty">${ica.length?`Inga träffar på “${esc(icaQ)}”. <a href="https://www.google.com/search?q=${encodeURIComponent("site:ica.se/recept "+icaQ)}" target="_blank" rel="noopener">Sök på ica.se istället</a>`:"Kunde inte ladda ICA:s recept. Kolla att du är uppkopplad."}</p>`;
     wireHearts($("cards"));
   };
-  document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{icaCat=b.dataset.c;document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+  document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{icaCat=b.dataset.c;saveUi();document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
   $("sBtn").onclick=()=>{const s=document.querySelector(".search");s.classList.toggle("on");$("sBtn").setAttribute("aria-expanded",s.classList.contains("on"));if(s.classList.contains("on"))$("sIn").focus()};
-  $("sIn").oninput=()=>{icaQ=$("sIn").value;draw()};
+  $("sIn").oninput=()=>{icaQ=$("sIn").value;saveUi();draw()};
   draw();
 }
 
@@ -540,7 +544,7 @@ function recipe(k){
     document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-selected",x===b));
     $("tab-ing").hidden=b.dataset.t!=="ing";$("tab-how").hidden=b.dataset.t!=="how";
   });
-  renderIng();renderSteps();scrollTop();
+  renderIng();renderSteps();
 }
 // Egen bild: skala ner och spara i telefonen
 $("imgIn").onchange=()=>{
@@ -580,7 +584,8 @@ function renderSteps(){
 }
 
 /* ---------- Laga-läge ---------- */
-let cur=0,timer=null,left=0,wake=null;
+let cur=0,timer=null,left=0,endAt=0,wake=null;
+function saveCook(){store.set("rc_cook",{k:key,cur,end:timer?endAt:0,left:timer?0:left})}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.4,.8].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.3,a.currentTime+d);o.start(a.currentTime+d);o.stop(a.currentTime+d+.25)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 function stopTimer(){clearInterval(timer);timer=null}
@@ -589,7 +594,7 @@ function ingLine(x){
   const n=f!==1?i.n.replace(/ – delas.*$/,""):i.n;
   return `<div>${a?`<strong>${a}</strong> `:""}${T(n)}</div>`;
 }
-function renderCook(autoStart){
+function renderCook(autoStart,resume){
   const s=R.steps[cur];
   $("cCount").textContent=`Steg ${cur+1} av ${R.steps.length}`;
   $("cBar").style.width=((cur+1)/R.steps.length*100)+"%";
@@ -600,21 +605,24 @@ function renderCook(autoStart){
   $("prev").disabled=cur===0;
   $("next").textContent=cur===R.steps.length-1?"Klar":"Nästa";
   if(s.min){
-    left=s.min*60;const go=$("tgo");
-    go.onclick=()=>{if(timer){stopTimer();go.textContent="Fortsätt";return;}
-      go.textContent="Pausa";
-      timer=setInterval(()=>{left--;$("tc").textContent=fmt(Math.max(0,left));
-        if(left<=0){stopTimer();$("tw").classList.add("ring");go.textContent="Klart";beep();toast("Tiden är ute")}},1000)};
-    $("treset").onclick=()=>{stopTimer();left=s.min*60;$("tc").textContent=fmt(left);$("tw").classList.remove("ring");go.textContent="Starta timer"};
-    if(autoStart) go.click();
+    left=s.min*60;const go=$("tgo"),tw=$("tw");
+    const tick=()=>{left=Math.max(0,Math.ceil((endAt-Date.now())/1000));$("tc").textContent=fmt(left);
+      if(left<=0){stopTimer();tw.classList.add("ring");go.textContent="Klart";saveCook();beep();toast("Tiden är ute")}};
+    const start=()=>{endAt=Date.now()+left*1000;go.textContent="Pausa";timer=setInterval(tick,500);tick();saveCook()};
+    go.onclick=()=>{if(timer){stopTimer();go.textContent="Fortsätt";saveCook();return}if(left<=0)left=s.min*60;tw.classList.remove("ring");start()};
+    $("treset").onclick=()=>{stopTimer();left=s.min*60;$("tc").textContent=fmt(left);tw.classList.remove("ring");go.textContent="Starta timer";saveCook()};
+    if(resume&&resume.end){if(resume.end>Date.now()){endAt=resume.end;go.textContent="Pausa";timer=setInterval(tick,500);tick()}else{left=0;$("tc").textContent=fmt(0);tw.classList.add("ring");go.textContent="Klart"}}
+    else if(resume&&resume.left){left=resume.left;$("tc").textContent=fmt(left);go.textContent="Fortsätt"}
+    else if(autoStart) go.click();
   }
+  saveCook();
 }
-async function openCook(k=0,auto=false){
+async function openCook(k=0,auto=false,resume=null){
   if(!R.steps.length){toast("Receptet har inga steg");return}
-  cur=k;stopTimer();$("cook").classList.add("on");document.body.classList.add("cooking");document.body.style.overflow="hidden";renderCook(auto);
+  cur=k;stopTimer();$("cook").classList.add("on");document.body.classList.add("cooking");document.body.style.overflow="hidden";renderCook(auto,resume);
   try{wake=await navigator.wakeLock.request("screen")}catch(e){}
 }
-function closeCook(){stopTimer();$("cook").classList.remove("on");document.body.classList.remove("cooking");document.body.style.overflow="";try{wake&&wake.release()}catch(e){}}
+function closeCook(keep){stopTimer();if(!keep&&$("cook").classList.contains("on"))localStorage.removeItem("rc_cook");$("cook").classList.remove("on");document.body.classList.remove("cooking");document.body.style.overflow="";try{wake&&wake.release()}catch(e){}}
 $("close").onclick=closeCook;
 $("prev").onclick=()=>{if(cur>0){stopTimer();cur--;renderCook()}};
 $("next").onclick=()=>{
@@ -687,7 +695,7 @@ function shopping(){
   $("addF").onsubmit=e=>{e.preventDefault();const v=$("addI").value.trim();if(!v)return;
     const m=v.match(/^(.*?)\s+(\d+(?:[.,]\d+)?\s*(?:st|g|kg|hg|l|dl|ml|förp|paket|burk)?)$/i);
     addItems([m?{n:m[1],a:m[2]}:{n:v}]);$("addI").value="";renderShop();$("addI").focus()};
-  renderShop();scrollTop();
+  renderShop();
 }
 function renderShop(){
   const l=getList(),el=$("aisles");
@@ -770,14 +778,40 @@ function addPage(){
       tint:TINTS[Object.keys(c).length%TINTS.length],ing:[{g:"Ingredienser",items}],steps:buildSteps(items,stL),tips:[]};
     store.set("rc_custom",c);toast("Receptet är sparat");location.hash=k;
   };
-  scrollTop();
 }
 
 /* ---------- Routing ---------- */
-function route(){closeCook();closeSheet();const h=decodeURIComponent(location.hash.slice(1));
-  if(h==="mina")mine();else if(h==="lista")shopping();else if(h==="ny")addPage();else if(h&&allRecipes()[h])recipe(h);else discover()}
+const SCR=store.get("rc_scroll")||{};let curH=null;
+function saveScroll(){if(curH!=null){SCR[curH]=Math.round(scrollY);store.set("rc_scroll",SCR)}}
+function route(){closeCook();closeSheet();saveScroll();const h=decodeURIComponent(location.hash.slice(1));
+  if(h==="mina")mine();else if(h==="lista")shopping();else if(h==="ny")addPage();else if(h&&allRecipes()[h])recipe(h);else discover();
+  curH=h;store.set("rc_last",{h,t:Date.now()});window.scrollTo(0,SCR[h]||0)}
 window.addEventListener("hashchange",route);
-route();loadIca().then(()=>{if(ICA.recipes.length)route()});
+let scrT;window.addEventListener("scroll",()=>{clearTimeout(scrT);scrT=setTimeout(saveScroll,200)},{passive:true});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveScroll()});
+window.addEventListener("pagehide",saveScroll);
+
+// Start: öppna där du var senast (inom 12 timmar), även mitt i laga-läget
+(function(){
+  const last=store.get("rc_last"),cook=store.get("rc_cook");
+  if(!location.hash&&last&&last.h&&Date.now()-last.t<12*3600e3)history.replaceState(null,"","#"+last.h);
+  let booted=false;
+  const boot=()=>{if(booted)return;booted=true;route();
+    if(cook&&R&&key===cook.k&&R.steps[cook.cur])openCook(cook.cur,false,cook)};
+  loadIca().then(()=>{if(!booted)boot();else if(ICA.recipes.length&&!$("cook").classList.contains("on"))route()});
+  setTimeout(boot,2500);
+})();
+
+// Ny version av appen eller ICA-recepten hämtad i bakgrunden
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{
+  if(!e.data||e.data.type!=="uppdatering")return;
+  if(e.data.fil==="recept")loadIca().then(()=>{const h=location.hash.slice(1);if(!$("cook").classList.contains("on")&&(!h||h==="mina"))route()});
+  else{$("upd").hidden=false}
+});
+$("upd").onclick=()=>location.reload();
+// Be service workern kolla efter nya versioner när appen öppnas eller visas igen
+function kolla(){if("serviceWorker" in navigator)navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage("kolla")).catch(()=>{})}
+kolla();document.addEventListener("visibilitychange",()=>{if(!document.hidden)kolla()});
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
