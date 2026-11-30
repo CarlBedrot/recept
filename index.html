@@ -57,6 +57,7 @@ h2{font-size:22px;line-height:1.2}
 .pillbtn svg{width:18px;height:18px}
 .hdbtns{display:flex;gap:8px}
 .pillbtn .cnt{background:var(--ink);color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 6px;font-size:12px;display:grid;place-items:center}
+.pillbtn .cnt[hidden]{display:none}
 .pillbtn[aria-pressed="true"]{background:var(--ink);color:#fff}
 .pillbtn[aria-pressed="true"] .cnt{background:var(--c-lime);color:var(--ink)}
 .active-f{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 14px}
@@ -622,8 +623,8 @@ function discover(){
       document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c==="alla"));document.querySelector(".cats").scrollTo({left:0,behavior:"smooth"});draw()};
     // tips om träffar finns utanför vald kategori eller filter
     const hint=$("sHint");hint.hidden=true;
-    if(q&&(icaCat!=="alla"||n)){const wide=results(all,"alla",q).length;if(wide>list.length){hint.hidden=false;
-      hint.innerHTML=`${wide} träffar om du söker i alla kategorier${n?" utan filter":""}. <button id="widen">Visa alla</button>`;
+    if(q&&n){const keep={...FLT};Object.assign(FLT,{tid:0,kcal:0,kost:"",betyg:0});const wide=results(all,"alla",q).length;Object.assign(FLT,keep);if(wide>list.length){hint.hidden=false;
+      hint.innerHTML=`${wide} träffar utan filter. <button id="widen">Visa alla</button>`;
       $("widen").onclick=()=>{icaCat="alla";Object.assign(FLT,{tid:0,kcal:0,kost:"",betyg:0});saveUi();document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c==="alla"));draw()}}}
     shown=Math.max(PAGE,Math.ceil((SCR[""]||0)/300)+12);
     $("cards").innerHTML=list.length?list.slice(0,shown).map(([k,r])=>card(k,r,f)).join(""):
@@ -635,11 +636,13 @@ function discover(){
   const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting||shown>=curList.length)return;
     const f=favs();$("cards").insertAdjacentHTML("beforeend",curList.slice(shown,shown+PAGE).map(([k,r])=>card(k,r,f)).join(""));shown+=PAGE;wireHearts($("cards"))},{rootMargin:"1200px"});
   io.observe($("more"));
-  document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{icaCat=b.dataset.c;saveUi();document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+  document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{icaCat=b.dataset.c;if(icaQ){icaQ="";$("sIn").value="";document.querySelector(".search").classList.remove("on")}saveUi();document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
   $("sBtn").onclick=()=>{const s=document.querySelector(".search");s.classList.toggle("on");$("sBtn").setAttribute("aria-expanded",s.classList.contains("on"));if(s.classList.contains("on"))$("sIn").focus();else if(icaQ){icaQ="";$("sIn").value="";saveUi();draw()}};
   $("fBtn").onclick=()=>openFilterSheet(draw);
   {const sel=document.querySelector('.cat[aria-pressed="true"]');if(sel&&icaCat!=="alla"){const row=document.querySelector(".cats");row.scrollLeft=sel.offsetLeft-row.clientWidth/2+sel.clientWidth/2}}
-  $("sIn").oninput=()=>{icaQ=$("sIn").value;saveUi();draw()};
+  $("sIn").oninput=()=>{icaQ=$("sIn").value;
+    if(icaQ.trim()&&icaCat!=="alla"){icaCat="alla";document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c==="alla"));document.querySelector(".cats").scrollTo({left:0,behavior:"smooth"})}
+    saveUi();draw()};
   $("sIn").onkeydown=e=>{if(e.key==="Enter")$("sIn").blur()};
   draw();
 }
