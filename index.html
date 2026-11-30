@@ -67,6 +67,9 @@ h2{font-size:22px;line-height:1.2}
 .fopts{display:flex;flex-wrap:wrap;gap:8px}
 .fopts button{border:0;border-radius:999px;padding:9px 15px;font-weight:600;font-size:15px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
 .fopts button[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
+.fopts.sort button[aria-pressed="true"]{background:var(--c-lav);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.active-f .reset-all{background:var(--ink);color:#fff}
+.active-f .reset-all:after{content:none}
 .panel .link{display:block;margin:10px auto 0}
 .search{display:none;margin:-4px 0 16px}
 .search .hint{margin:8px 6px 0;font-size:14px;color:var(--mut)}
@@ -578,12 +581,12 @@ function openFilterSheet(onChange){
   const p=$("panel"),all=allRecipes();
   const render=()=>{
     const n=results(all,icaCat,icaQ).length;
-    p.innerHTML=`<h2>Filter</h2>${FILTERS.map(([f,t,opts])=>`<div class="fgrp"><h3>${t}</h3><div class="fopts">${opts.map(([v,l])=>`<button data-f="${f}" data-v="${v}" aria-pressed="${String(FLT[f])===String(v)}">${l}</button>`).join("")}</div></div>`).join("")}
-      <button class="btn dark" id="fGo">${n?`Visa ${n} recept`:"Inga recept matchar"}</button><button class="link" id="fClr">Rensa filter</button>`;
+    p.innerHTML=`<h2>Filter</h2>${FILTERS.map(([f,t,opts])=>`<div class="fgrp"><h3>${t}</h3><div class="fopts${f==="sort"?" sort":""}">${opts.map(([v,l])=>`<button data-f="${f}" data-v="${v}" aria-pressed="${String(FLT[f])===String(v)}">${l}</button>`).join("")}</div></div>`).join("")}
+      <button class="btn dark" id="fGo">${n?`Visa ${n} recept`:"Inga recept matchar"}</button><button class="link" id="fClr">Rensa filter och sortering</button>`;
     p.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f,v=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;
       FLT[f]=f==="sort"?v:(FLT[f]===v?(typeof v==="number"?0:""):v);saveUi();onChange();render()});
     $("fGo").onclick=closeSheet;
-    $("fClr").onclick=()=>{Object.assign(FLT,{tid:0,kcal:0,kost:"",betyg:0});saveUi();onChange();render()};
+    $("fClr").onclick=()=>{Object.assign(FLT,{tid:0,kcal:0,kost:"",betyg:0,sort:"pop"});saveUi();onChange();render()};
   };
   render();$("sheet").classList.add("on");$("panel").scrollTop=0;
 }
@@ -611,7 +614,12 @@ function discover(){
     // filtermarkering
     const n=nFilters();$("fCnt").hidden=!n;$("fCnt").textContent=n;$("fBtn").setAttribute("aria-pressed",!!n);
     $("aF").innerHTML=FILTERS.filter(([k])=>k!=="sort"&&FLT[k]).map(([k,,opts])=>`<button data-k="${k}" aria-label="Ta bort filter">${(opts.find(o=>String(o[0])===String(FLT[k]))||[0,""])[1]}</button>`).join("");
-    $("aF").querySelectorAll("button").forEach(b=>b.onclick=()=>{FLT[b.dataset.k]=typeof FLT[b.dataset.k]==="number"?0:"";saveUi();draw()});
+    const limited=icaCat!=="alla"||n>0||!!q;
+    if(limited)$("aF").insertAdjacentHTML("afterbegin",'<button class="reset-all" id="resetAll">Visa alla recept</button>');
+    $("aF").querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{FLT[b.dataset.k]=typeof FLT[b.dataset.k]==="number"?0:"";saveUi();draw()});
+    if(limited)$("resetAll").onclick=()=>{icaCat="alla";icaQ="";$("sIn").value="";document.querySelector(".search").classList.remove("on");
+      Object.assign(FLT,{tid:0,kcal:0,kost:"",betyg:0});saveUi();
+      document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c==="alla"));document.querySelector(".cats").scrollTo({left:0,behavior:"smooth"});draw()};
     // tips om träffar finns utanför vald kategori eller filter
     const hint=$("sHint");hint.hidden=true;
     if(q&&(icaCat!=="alla"||n)){const wide=results(all,"alla",q).length;if(wide>list.length){hint.hidden=false;
@@ -630,6 +638,7 @@ function discover(){
   document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{icaCat=b.dataset.c;saveUi();document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
   $("sBtn").onclick=()=>{const s=document.querySelector(".search");s.classList.toggle("on");$("sBtn").setAttribute("aria-expanded",s.classList.contains("on"));if(s.classList.contains("on"))$("sIn").focus();else if(icaQ){icaQ="";$("sIn").value="";saveUi();draw()}};
   $("fBtn").onclick=()=>openFilterSheet(draw);
+  {const sel=document.querySelector('.cat[aria-pressed="true"]');if(sel&&icaCat!=="alla"){const row=document.querySelector(".cats");row.scrollLeft=sel.offsetLeft-row.clientWidth/2+sel.clientWidth/2}}
   $("sIn").oninput=()=>{icaQ=$("sIn").value;saveUi();draw()};
   $("sIn").onkeydown=e=>{if(e.key==="Enter")$("sIn").blur()};
   draw();
