@@ -2,8 +2,8 @@
 // uppdateringar i bakgrunden. Nya versioner syns nästa gång appen öppnas,
 // eller direkt via "Uppdatera" när appen märker att en ny version finns.
 // Bumpa VERSION när du ändrar sw.js.
-const VERSION = "recept-v5";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./ica.json", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
+const VERSION = "recept-v6";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./ica.json", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./favicon.png"];
 const IMG = "recept-bilder-v1", FONT = "recept-typsnitt-v1";
 const MAX_IMG = 400;
 
