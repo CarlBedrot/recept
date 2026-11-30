@@ -55,9 +55,24 @@ h2{font-size:22px;line-height:1.2}
 .listhd h1{font-size:26px}
 .pillbtn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#fff;padding:8px 14px;font-weight:600;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.06);text-decoration:none}
 .pillbtn svg{width:18px;height:18px}
+.hdbtns{display:flex;gap:8px}
+.pillbtn .cnt{background:var(--ink);color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 6px;font-size:12px;display:grid;place-items:center}
+.pillbtn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.pillbtn[aria-pressed="true"] .cnt{background:var(--c-lime);color:var(--ink)}
+.active-f{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 14px}
+.active-f button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;background:rgba(255,255,255,.75)}
+.active-f button:after{content:"×";font-size:16px;line-height:1;color:var(--mut)}
+.fgrp{margin:16px 0 0}
+.fgrp h3{font-size:15px;margin:0 0 8px}
+.fopts{display:flex;flex-wrap:wrap;gap:8px}
+.fopts button{border:0;border-radius:999px;padding:9px 15px;font-weight:600;font-size:15px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+.fopts button[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
+.panel .link{display:block;margin:10px auto 0}
 .search{display:none;margin:-4px 0 16px}
+.search .hint{margin:8px 6px 0;font-size:14px;color:var(--mut)}
+.search .hint button{background:none;border:0;padding:0;font-weight:600;text-decoration:underline;color:var(--ink)}
 .search.on{display:block}
-.search input{width:100%;border:0;border-radius:999px;padding:13px 18px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06);font-size:16px}
+.search input{-webkit-appearance:none;appearance:none;width:100%;border:0;border-radius:999px;padding:13px 18px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06);font-size:16px}
 
 /* Receptkort */
 .cards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
@@ -81,6 +96,7 @@ h2{font-size:22px;line-height:1.2}
 
 /* Receptsida */
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.topbar .right{display:flex;gap:10px}
 .circ{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.6);display:grid;place-items:center;text-decoration:none}
 .circ svg{width:22px;height:22px}
 .circ[aria-pressed="true"] svg{fill:var(--red);stroke:var(--red)}
@@ -357,6 +373,8 @@ const I={
  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 7h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
  move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-7.5a1 1 0 0 0-1-1h-2"/></svg>',
+ filter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>'
 };
 const TINTS=["#e2d2fb","#ffd8c4","#cfe6ff","#dcf27c","#fbd6ea","#ffe9a8"];
@@ -366,8 +384,8 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let R=null,key=null,port=4,doneI,doneS,ALL={},ICA={recipes:[],categories:[]};
-const UI=store.get("rc_ui")||{};let icaCat=UI.cat||"alla",icaQ=UI.q||"";
-function saveUi(){store.set("rc_ui",{cat:icaCat,q:icaQ})}
+const UI=store.get("rc_ui")||{};let icaCat=UI.cat||"alla",icaQ=UI.q||"",FLT=Object.assign({tid:0,kcal:0,kost:"",betyg:0,sort:"pop"},UI.f||{});
+function saveUi(){store.set("rc_ui",{cat:icaCat,q:icaQ,f:FLT})}
 const T=s=>R&&R.plain?esc(s):s;            // ICA- och egna recept är ren text
 const P=(r,s)=>r.plain?esc(s):s;
 function custom(){return store.get("rc_custom")||{}}
@@ -442,7 +460,7 @@ function allRecipes(){
 }
 let icaState="laddar";
 async function loadIca(){
-  try{const r=await fetch("ica.json");if(r.ok)ICA=await r.json()}catch(e){}
+  try{const r=await fetch("ica.json");if(r.ok){ICA=await r.json();IDX.clear()}}catch(e){}
   icaState=ICA.recipes.length?"ok":"fel";
 }
 
@@ -484,6 +502,89 @@ function wireHearts(el,after){
 }
 
 /* ---------- Upptäck (ICA) ---------- */
+/* ---------- Sökning ----------
+   Matchar ord för ord (alla ord måste finnas), tål saknade å/ä/ö och små stavfel,
+   hittar ord inne i sammansatta ord och rankar träffar i namnet högst. */
+const norm=x=>String(x||"").toLowerCase().replace(/[åäà]/g,"a").replace(/[öø]/g,"o").replace(/[éèê]/g,"e").replace(/ü/g,"u").replace(/[^a-z0-9]+/g," ").trim();
+const IDX=new Map();
+function indexOf(k,r){
+  if(IDX.has(k))return IDX.get(k);
+  const cats=(r.cats||[]).map(c=>((ICA.categories||[]).find(x=>x.id===c)||{}).namn||"").join(" ");
+  const extra=[cats,r.typ||"",(r.tags||[]).join(" "),
+    r.cats&&r.cats.includes("vego")?"vego vegetarisk vegetariskt":"",r.cats&&r.cats.includes("vegan")?"vegan vegansk veganskt":"",
+    r.min&&r.min<=30?"snabb snabbt enkel":"",!r.ica?"mitt eget":""].join(" ");
+  const f=(txt,w)=>{const n=norm(txt);return {w,n,words:n.split(" ").filter(Boolean)}};
+  const ix=[f(r.title,10),f(extra,6),f(r.ing.map(g=>g.items.map(i=>i.n).join(" ")).join(" "),4),f(r.desc,1.5)];
+  IDX.set(k,ix);return ix;
+}
+function dl(a,b,max){ // Damerau-Levenshtein med tidigt avbrott
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?0:j}
+  for(let i=1;i<=a.length;i++){let rowMin=1e9;for(let j=1;j<=b.length;j++){const c=a[i-1]===b[j-1]?0:1;
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);rowMin=Math.min(rowMin,d[i][j])}
+    if(rowMin>max)return max+1}
+  return d[a.length][b.length];
+}
+function matchWord(t,w){
+  if(w===t)return 1;
+  if(w.startsWith(t))return .9;
+  if(t.length>=3&&w.includes(t))return .7;
+  if(t.length>=4){const max=t.length>=8?2:1;let best=99;
+    for(const L of [t.length,t.length-1,t.length+1])if(L<=w.length)best=Math.min(best,dl(t,w.slice(0,L),max));
+    if(best<=max)return best<=1?.5:.3;
+    if(t.length>=5&&w.length>t.length+2)for(let i=1;i+t.length<=w.length;i++)if(dl(t,w.slice(i,i+t.length),1)<=1)return .2;}
+  return 0;
+}
+function searchScore(k,r,q){
+  const toks=norm(q).split(" ").filter(Boolean);if(!toks.length)return 1;
+  const ix=indexOf(k,r);let total=0;
+  for(const t of toks){let best=0;
+    for(const fl of ix){let m=0;for(const w of fl.words){const v=matchWord(t,w);if(v>m){m=v;if(m===1)break}}best=Math.max(best,m*fl.w)}
+    if(!best)return 0;total+=best}
+  if(ix[0].n.includes(norm(q)))total+=8;
+  return total+(r.rating||0)*.2;
+}
+
+/* ---------- Filter ---------- */
+const FILTERS=[
+  ["tid","Tid",[[20,"Under 20 min"],[30,"Under 30 min"],[45,"Under 45 min"]]],
+  ["kcal","Kalorier per portion",[[500,"Under 500 kcal"],[600,"Under 600 kcal"],[800,"Under 800 kcal"]]],
+  ["kost","Kost",[["vego","Vegetariskt"],["vegan","Veganskt"]]],
+  ["betyg","Betyg",[[4,"★ 4 eller mer"],[4.5,"★ 4,5 eller mer"]]],
+  ["sort","Sortera",[["pop","Populärast"],["betyg","Högst betyg"],["tid","Snabbast"],["kcal","Minst kalorier"]]]
+];
+const nFilters=()=>["tid","kcal","kost","betyg"].filter(f=>FLT[f]).length;
+function passes(r){
+  if(FLT.tid&&!(r.min&&r.min<=FLT.tid))return false;
+  if(FLT.kcal&&!(r.kcal&&r.kcal<=FLT.kcal))return false;
+  if(FLT.kost&&!(r.cats&&r.cats.includes(FLT.kost)))return false;
+  if(FLT.betyg&&!(r.rating&&r.rating>=FLT.betyg))return false;
+  return true;
+}
+const SORTS={pop:(a,b)=>(b.votes||0)-(a.votes||0),betyg:(a,b)=>(b.rating||0)-(a.rating||0)||(b.votes||0)-(a.votes||0),
+  tid:(a,b)=>(a.min||999)-(b.min||999),kcal:(a,b)=>(a.kcal||9999)-(b.kcal||9999)};
+function results(all,cat,q){
+  let list=Object.entries(all).filter(([k,r])=>(q?true:r.ica)&&(cat==="alla"||(r.cats||[]).includes(cat))&&passes(r));
+  if(q){list=list.map(([k,r])=>[k,r,searchScore(k,r,q)]).filter(x=>x[2]>0).sort((a,b)=>b[2]-a[2]).map(x=>[x[0],x[1]])}
+  else list.sort((a,b)=>SORTS[FLT.sort](a[1],b[1]));
+  return list;
+}
+function openFilterSheet(onChange){
+  const p=$("panel"),all=allRecipes();
+  const render=()=>{
+    const n=results(all,icaCat,icaQ).length;
+    p.innerHTML=`<h2>Filter</h2>${FILTERS.map(([f,t,opts])=>`<div class="fgrp"><h3>${t}</h3><div class="fopts">${opts.map(([v,l])=>`<button data-f="${f}" data-v="${v}" aria-pressed="${String(FLT[f])===String(v)}">${l}</button>`).join("")}</div></div>`).join("")}
+      <button class="btn dark" id="fGo">${n?`Visa ${n} recept`:"Inga recept matchar"}</button><button class="link" id="fClr">Rensa filter</button>`;
+    p.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f,v=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;
+      FLT[f]=f==="sort"?v:(FLT[f]===v?(typeof v==="number"?0:""):v);saveUi();onChange();render()});
+    $("fGo").onclick=closeSheet;
+    $("fClr").onclick=()=>{Object.assign(FLT,{tid:0,kcal:0,kost:"",betyg:0});saveUi();onChange();render()};
+  };
+  render();$("sheet").classList.add("on");$("panel").scrollTop=0;
+}
+
+/* ---------- Upptäck (ICA) ---------- */
 function discover(){
   document.title="Upptäck recept";setNav("hem");R=null;document.body.classList.remove("detail");
   const all=allRecipes(),ica=Object.entries(all).filter(([k,r])=>r.ica);
@@ -491,24 +592,36 @@ function discover(){
   const used=new Set(),firstImg=id=>{const x=ica.find(([k,r])=>(id==="alla"||r.cats.includes(id))&&!used.has(k));if(!x)return "";used.add(x[0]);return x[1].img};
   $("app").innerHTML=`<div class="page">
     <div class="cats" role="group" aria-label="Kategorier">${cats.map(c=>`<button class="cat" data-c="${c.id}" aria-pressed="${c.id===icaCat}">${(i=>i?`<span class="ci sk">${lz(i,"")}</span>`:`<span class="ci">🍽️</span>`)(firstImg(c.id))}${esc(c.namn)}</button>`).join("")}</div>
-    <div class="listhd"><h1 id="cnt"></h1><button class="pillbtn" id="sBtn" aria-expanded="${!!icaQ}">${I.search}Sök</button></div>
-    <div class="search${icaQ?" on":""}"><input id="sIn" type="search" placeholder="Sök bland ICA:s recept" value="${esc(icaQ)}" enterkeyhint="search"></div>
+    <div class="listhd"><h1 id="cnt"></h1><div class="hdbtns"><button class="pillbtn" id="sBtn" aria-expanded="${!!icaQ}" aria-label="Sök">${I.search}</button><button class="pillbtn" id="fBtn">${I.filter}Filter<span class="cnt" id="fCnt" hidden></span></button></div></div>
+    <div class="search${icaQ?" on":""}"><input id="sIn" type="search" placeholder="Sök på rätt, ingrediens eller kategori" value="${esc(icaQ)}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"><p class="hint" id="sHint" hidden></p></div>
+    <div class="active-f" id="aF"></div>
     <div class="cards" id="cards"></div>
     ${ica.length?`<p class="src">Recept och bilder från <a href="https://www.ica.se/recept/" target="_blank" rel="noopener">ica.se</a>${ICA.updated?", hämtade "+esc(ICA.updated):""}.</p>`:""}
   </div>`;
   const draw=()=>{
-    const f=favs(),q=icaQ.toLowerCase().trim();
-    const list=ica.filter(([k,r])=>(icaCat==="alla"||r.cats.includes(icaCat))&&(!q||(r.title+" "+r.desc+" "+r.ing[0].items.map(i=>i.n).join(" ")).toLowerCase().includes(q)));
-    const nm=(cats.find(c=>c.id===icaCat)||{}).namn;
-    $("cnt").textContent=`${list.length} ${icaCat==="alla"?"recept":nm.toLowerCase()}`;
+    const f=favs(),q=icaQ.trim();
     if(!ica.length&&icaState==="laddar"){$("cnt").innerHTML='<span class="skl sk" style="width:150px;height:30px"></span>';$("cards").outerHTML=SKEL_CARDS(3).replace('class="cards','id="cards" class="cards');return}
+    const list=results(all,icaCat,q);
+    const nm=(cats.find(c=>c.id===icaCat)||{}).namn||"recept";
+    $("cnt").textContent=q?`${list.length} ${list.length===1?"träff":"träffar"}`:`${list.length} ${icaCat==="alla"?"recept":nm.toLowerCase()}`;
+    // filtermarkering
+    const n=nFilters();$("fCnt").hidden=!n;$("fCnt").textContent=n;$("fBtn").setAttribute("aria-pressed",!!n);
+    $("aF").innerHTML=FILTERS.filter(([k])=>k!=="sort"&&FLT[k]).map(([k,,opts])=>`<button data-k="${k}" aria-label="Ta bort filter">${(opts.find(o=>String(o[0])===String(FLT[k]))||[0,""])[1]}</button>`).join("");
+    $("aF").querySelectorAll("button").forEach(b=>b.onclick=()=>{FLT[b.dataset.k]=typeof FLT[b.dataset.k]==="number"?0:"";saveUi();draw()});
+    // tips om träffar finns utanför vald kategori eller filter
+    const hint=$("sHint");hint.hidden=true;
+    if(q&&(icaCat!=="alla"||n)){const wide=results(all,"alla",q).length;if(wide>list.length){hint.hidden=false;
+      hint.innerHTML=`${wide} träffar om du söker i alla kategorier${n?" utan filter":""}. <button id="widen">Visa alla</button>`;
+      $("widen").onclick=()=>{icaCat="alla";Object.assign(FLT,{tid:0,kcal:0,kost:"",betyg:0});saveUi();document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c==="alla"));draw()}}}
     $("cards").innerHTML=list.length?list.map(([k,r])=>card(k,r,f)).join(""):
-      `<p class="empty">${ica.length?`Inga träffar på “${esc(icaQ)}”. <a href="https://www.google.com/search?q=${encodeURIComponent("site:ica.se/recept "+icaQ)}" target="_blank" rel="noopener">Sök på ica.se istället</a>`:"Kunde inte ladda ICA:s recept. Kolla att du är uppkopplad."}</p>`;
+      `<p class="empty">${ica.length?(q?`Inga träffar på “${esc(q)}”. <a href="https://www.google.com/search?q=${encodeURIComponent("site:ica.se/recept "+q)}" target="_blank" rel="noopener">Sök på ica.se istället</a>`:"Inga recept matchar filtren."):"Kunde inte ladda ICA:s recept. Kolla att du är uppkopplad."}</p>`;
     wireHearts($("cards"));
   };
   document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{icaCat=b.dataset.c;saveUi();document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
-  $("sBtn").onclick=()=>{const s=document.querySelector(".search");s.classList.toggle("on");$("sBtn").setAttribute("aria-expanded",s.classList.contains("on"));if(s.classList.contains("on"))$("sIn").focus()};
+  $("sBtn").onclick=()=>{const s=document.querySelector(".search");s.classList.toggle("on");$("sBtn").setAttribute("aria-expanded",s.classList.contains("on"));if(s.classList.contains("on"))$("sIn").focus();else if(icaQ){icaQ="";$("sIn").value="";saveUi();draw()}};
+  $("fBtn").onclick=()=>openFilterSheet(draw);
   $("sIn").oninput=()=>{icaQ=$("sIn").value;saveUi();draw()};
+  $("sIn").onkeydown=e=>{if(e.key==="Enter")$("sIn").blur()};
   draw();
 }
 
@@ -539,7 +652,7 @@ function recipe(k){
     R.plain?(safeUrl(R.url)?`Källa: <a href="${esc(safeUrl(R.url))}" target="_blank" rel="noopener">${esc(new URL(R.url).hostname.replace(/^www\./,""))}</a>`:"Eget recept"):R.src;
   const sub=R.desc?R.desc.split(/(?<=[.!?])\s/)[0]:"";
   $("app").innerHTML=`<div class="page">
-    <div class="topbar"><a class="circ" href="#${R.ica&&!favs().has(k)?"":"mina"}" aria-label="Tillbaka">${I.back}</a>${R.ica?`<button class="circ" id="favBtn" aria-pressed="${favs().has(k)}" aria-label="Spara receptet">${I.heart}</button>`:`<button class="circ" id="camBtn" aria-label="${src?"Byt bild":"Lägg till bild"}">${I.cam}</button>`}</div>
+    <div class="topbar"><a class="circ" href="#${R.ica&&!favs().has(k)?"":"mina"}" aria-label="Tillbaka">${I.back}</a><div class="right"><button class="circ" id="shareBtn" aria-label="Dela receptet">${I.share}</button>${R.ica?`<button class="circ" id="favBtn" aria-pressed="${favs().has(k)}" aria-label="Spara receptet">${I.heart}</button>`:`<button class="circ" id="camBtn" aria-label="${src?"Byt bild":"Lägg till bild"}">${I.cam}</button>`}</div></div>
     <div class="hero-img${src?" sk":""}">${src?lz(src,R.title,true):`<span aria-hidden="true">${R.emoji||"🍽️"}</span>`}</div>
     <h1 class="r-title">${T(R.title)}${R.kcal?`, <span>${R.kcal} kcal</span>`:""}</h1>
     ${sub?`<p class="r-sub">${T(sub)}</p>`:""}
@@ -556,6 +669,7 @@ function recipe(k){
     <div class="foot"><button class="link" id="reset">Rensa bockar</button>${R.ica?"":`<button class="link" id="pic">${src?"Byt bild":"Lägg till bild"}</button>`}${R.plain&&!R.ica?`<button class="link" id="del">Ta bort receptet</button>`:""}</div>
     <p class="src">${srcLine}</p>
   </div>`;
+  $("shareBtn").onclick=shareRecipe;
   if($("camBtn"))$("camBtn").onclick=()=>{$("imgIn").value="";$("imgIn").click()};
   if($("favBtn"))$("favBtn").onclick=()=>{const on=toggleFav(k);$("favBtn").setAttribute("aria-pressed",on);toast(on?"Sparat i Mina recept":"Borttaget från Mina recept")};
   $("minus").onclick=()=>{if(port>1){port--;store.set(sk("port"),port);renderIng()}};
@@ -570,6 +684,27 @@ function recipe(k){
     $("tab-ing").hidden=b.dataset.t!=="ing";$("tab-how").hidden=b.dataset.t!=="how";
   });
   renderIng();renderSteps();
+}
+// Dela: ICA-recept och inbyggda recept delas som länk till appen (funkar för alla),
+// egna recept finns bara i telefonen och delas därför som hel text.
+async function shareRecipe(){
+  const linkOk=!R.plain||R.ica, url=location.origin+location.pathname+"#"+key;
+  const ing=[];R.ing.forEach(g=>g.items.forEach(i=>{const a=amt(i);ing.push("• "+(a?a+" ":"")+i.n.replace(/<[^>]+>/g,""))}));
+  let text=`${R.title}${R.time?" ("+R.time+")":""}
+
+Ingredienser, ${port} portioner:
+${ing.join("\n")}`;
+  if(!linkOk)text+=`
+
+Gör så här:
+${R.steps.map((s,i)=>(i+1)+". "+s.t.replace(/<[^>]+>/g,"")).join("\n")}`;
+  if(R.ica)text+=`
+
+Originalrecept: ${R.url}`;
+  try{if(navigator.share){await navigator.share(linkOk?{title:R.title,text,url}:{title:R.title,text});return}}
+  catch(e){if(e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(linkOk?text+"\n\n"+url:text);toast("Receptet är kopierat. Klistra in där du vill dela det.")}
+  catch(e){toast("Kunde inte dela receptet")}
 }
 // Egen bild: skala ner och spara i telefonen
 $("imgIn").onchange=()=>{
