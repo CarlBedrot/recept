@@ -6,18 +6,24 @@ const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");
 
+// [id, namn, sidor på ica.se, max antal kandidater, extra kategorier receptet också hör till]
+// Kategorier i BARA_MAT tar bara med huvudrätter/maträtter (inga drycker, såser, godis eller desserter).
+const BARA_MAT = new Set(["vego", "vegan", "vegopasta"]);
+const INTE_MAT_NAMN = /sås\b|senap\b|knäck|godis|fudge|kola\b|dressing/i;
+const INTE_MAT = /dryck|drink|godis|efterrätt|dessert|fika|bakverk|kaka|sås|dressing|tillbehör|bröd|frukost|mellanmål|snacks|plockmat/i;
 const KATEGORIER = [
-  ["middag", "Middag", "/recept/middag/"],
-  ["snabbt", "Snabbt", "/recept/under-30-minuter/"],
-  ["vego", "Vegetariskt", "/recept/vegetarisk/"],
-  ["kyckling", "Kyckling", "/recept/kyckling/"],
-  ["soppa", "Soppa", "/recept/soppa/"],
-  ["gryta", "Gryta", "/recept/gryta/"],
-  ["lunch", "Lunch", "/recept/snabb/lunch/"],
-  ["husman", "Husman", "/recept/husmanskost/"],
-  ["bakverk", "Bakat", "/recept/bakverk/"],
+  ["vego", "Vegetariskt", ["/recept/vegetarisk/middag/", "/recept/vegetarisk/huvudratt/", "/recept/vegetarisk/gryta/", "/recept/vegetarisk/wok/", "/recept/vegetarisk/soppa/", "/recept/vegetarisk/", "/recept/linser/"], 50],
+  ["vegan", "Veganskt", ["/recept/vegan/", "/recept/vegan/vegetarisk/"], 30, ["vego"]],
+  ["vegopasta", "Vegopasta", ["/recept/vegetarisk/pasta/", "/recept/vegetarisk/lasagne/"], 18, ["vego"]],
+  ["middag", "Middag", ["/recept/middag/"], 12],
+  ["snabbt", "Snabbt", ["/recept/under-30-minuter/"], 12],
+  ["kyckling", "Kyckling", ["/recept/kyckling/"], 12],
+  ["soppa", "Soppa", ["/recept/soppa/"], 12],
+  ["gryta", "Gryta", ["/recept/gryta/"], 12],
+  ["lunch", "Lunch", ["/recept/snabb/lunch/"], 12],
+  ["husman", "Husman", ["/recept/husmanskost/"], 12],
+  ["bakverk", "Bakat", ["/recept/bakverk/"], 12],
 ];
-const PER_KATEGORI = Number(process.env.PER_KATEGORI || 12);
 const BAS = "https://www.ica.se";
 const sov = ms => new Promise(r => setTimeout(r, ms));
 
@@ -44,17 +50,22 @@ const städa = s => String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ")
   const sida = await webbläsare.newPage({ locale: "sv-SE" });
   const länkar = new Map(); // url -> [kategorier]
 
-  for (const [id, , url] of KATEGORIER) {
-    try {
-      const svar = await sida.goto(BAS + url, { waitUntil: "domcontentloaded", timeout: 45000 });
-      await sida.waitForTimeout(1500);
-      if (svar.status() !== 200) { console.warn("Hoppar över", url, svar.status()); continue; }
-      const hittade = await sida.$$eval('a[href*="/recept/"]', as =>
-        [...new Set(as.map(a => a.href.split("?")[0]).filter(h => /-\d{3,}\/?$/.test(h)))]);
-      hittade.slice(0, PER_KATEGORI).forEach(h => länkar.set(h, [...(länkar.get(h) || []), id]));
-      console.log(url, hittade.length, "recept");
-    } catch (e) { console.warn("Fel på", url, e.message); }
-    await sova(700);
+  for (const [id, , sidor, max, extra = []] of KATEGORIER) {
+    const valda = [];
+    for (const url of sidor) {
+      if (valda.length >= max) break;
+      try {
+        const svar = await sida.goto(BAS + url, { waitUntil: "domcontentloaded", timeout: 45000 });
+        await sida.waitForTimeout(1500);
+        if (svar.status() !== 200) { console.warn("Hoppar över", url, svar.status()); continue; }
+        const hittade = await sida.$$eval('a[href*="/recept/"]', as =>
+          [...new Set(as.map(a => a.href.split("?")[0]).filter(h => /-\d{3,}\/?$/.test(h)))]);
+        for (const h of hittade) if (valda.length < max && !valda.includes(h)) valda.push(h);
+        console.log(url, hittade.length, "recept");
+      } catch (e) { console.warn("Fel på", url, e.message); }
+      await sova(700);
+    }
+    valda.forEach(h => länkar.set(h, [...new Set([...(länkar.get(h) || []), id, ...extra])]));
   }
 
   const recept = [];
@@ -72,6 +83,8 @@ const städa = s => String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ")
         } catch (e) {}
       }
       if (!r || !r.recipeIngredient || !r.recipeInstructions) { console.warn("Ingen receptdata:", url); continue; }
+      const typ = [].concat(r.recipeCategory || []).join(",");
+      if (kats.every(k => BARA_MAT.has(k)) && !/huvudrätt|middag|lunch/i.test(typ) && (INTE_MAT.test(typ) || INTE_MAT_NAMN.test(r.name || ""))) { console.log("– hoppar över (" + typ + "):", städa(r.name)); continue; }
       const idm = /-(\d+)\/?$/.exec(url);
       const n = r.nutrition || {};
       recept.push({
@@ -85,6 +98,7 @@ const städa = s => String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ")
         min: minuter(r.totalTime || r.cookTime),
         yield: städa([].concat(r.recipeYield || [])[0] || ""),
         kcal: tal(n.calories), protein: tal(n.proteinContent), fat: tal(n.fatContent), carbs: tal(n.carbohydrateContent),
+        typ,
         cats: kats,
         ing: r.recipeIngredient.map(städa).filter(Boolean),
         steps: steg(r.recipeInstructions),

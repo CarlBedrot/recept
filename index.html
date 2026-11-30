@@ -71,7 +71,7 @@ h2{font-size:22px;line-height:1.2}
 .rc .d{margin:0 8px;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 8px 0}
 .chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;background:var(--c-lav);border:0}
-.chip.l{background:var(--c-lime)}.chip.p{background:var(--c-peach)}.chip.s{background:var(--c-sky)}
+.chip.l{background:var(--c-lime)}.chip.g{background:#c6efc0}.chip.p{background:var(--c-peach)}.chip.s{background:var(--c-sky)}
 .chip svg{width:14px;height:14px}
 .heart{position:absolute;z-index:2;bottom:auto;top:20px;right:20px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.9);display:grid;place-items:center}
 .heart svg{width:20px;height:20px}
@@ -461,6 +461,7 @@ function chips(r){
   const c=[];
   if(r.rating)c.push(`<span class="chip l">${I.star}${String(r.rating).replace(".",",")}</span>`);
   if(r.min)c.push(`<span class="chip">${I.clock}${r.min} min</span>`);
+  if(r.cats&&r.cats.includes("vego"))c.push(`<span class="chip g">${r.cats.includes("vegan")?"Veganskt":"Vego"}</span>`);
   if(r.kcal)c.push(`<span class="chip p">${r.kcal} kcal</span>`);
   else if(r.level)c.push(`<span class="chip p">${I.bars}${esc(r.level)}</span>`);
   if(!r.ica&&r.tags)r.tags.slice(0,1).forEach(t=>c.push(`<span class="chip s">${P(r,t)}</span>`));
