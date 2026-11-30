@@ -702,8 +702,10 @@ function discover(){
   };
   // Rita fler kort när man närmar sig slutet av listan
   const PAGE=40;let shown=PAGE,curList=[];
-  const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting||shown>=curList.length)return;
-    const f=favs();$("cards").insertAdjacentHTML("beforeend",curList.slice(shown,shown+PAGE).map(([k,r])=>card(k,r,f)).join(""));shown+=PAGE;wireHearts($("cards"))},{rootMargin:"1200px"});
+  const more=()=>{if(!$("more")||shown>=curList.length)return;
+    const f=favs();$("cards").insertAdjacentHTML("beforeend",curList.slice(shown,shown+PAGE).map(([k,r])=>card(k,r,f)).join(""));shown+=PAGE;wireHearts($("cards"));
+    requestAnimationFrame(()=>{const m=$("more");if(m&&m.getBoundingClientRect().top<innerHeight+1200)more()})};
+  const io=new IntersectionObserver(es=>{if(es[0].isIntersecting)more()},{rootMargin:"1200px"});
   io.observe($("more"));
   document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{icaCat=b.dataset.c;if(icaQ){icaQ="";$("sIn").value="";document.querySelector(".search").classList.remove("on")}saveUi();document.querySelectorAll(".cat").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
   $("sBtn").onclick=()=>{const s=document.querySelector(".search");s.classList.toggle("on");$("sBtn").setAttribute("aria-expanded",s.classList.contains("on"));if(s.classList.contains("on"))$("sIn").focus();else if(icaQ){icaQ="";$("sIn").value="";saveUi();draw()}};

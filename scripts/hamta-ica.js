@@ -9,11 +9,15 @@ const path = require("path");
 // [id, namn, sidor på ica.se, max antal kandidater, extra kategorier receptet också hör till]
 // Kategorier i BARA_MAT tar bara med huvudrätter/maträtter (inga drycker, såser, godis eller desserter).
 const BARA_MAT = new Set(["vego", "vegan", "vegopasta"]);
+// Spärr: kött/fisk utan vegetariskt alternativ på samma rad = inte vegetariskt
+const KÖTT = /\b(kyckling|kött|köttfärs|nötfärs|fläskfärs|blandfärs|fläsk|bacon|korv|skinka|lax|torsk|fisk|räkor|tonfisk|biff(?!tomat)|lamm|kalkon|ansjovis|sardell|kassler|chorizo|salami|pancetta|prosciutto)/i;
+const VEGO_OK = /\beller\b|vego|vegetarisk|växtbaserad|quorn|soja|vegansk|oumph|fisksås/i;
+const VEGO_KATS = new Set(["vego", "vegan", "vegopasta"]);
 const INTE_MAT_NAMN = /sås\b|senap\b|knäck|godis|fudge|kola\b|dressing/i;
 const INTE_MAT = /dryck|drink|godis|efterrätt|dessert|fika|bakverk|kaka|sås|dressing|tillbehör|bröd|frukost|mellanmål|snacks|plockmat/i;
 const V = "/recept/vegetarisk/";
 const KATEGORIER = [
-  ["vego", "Vegetariskt", [V + "middag/", V + "huvudratt/", V + "gryta/", V + "wok/", V + "soppa/", V, "/recept/linser/", V + "sallad/", V + "paj/", V + "indisk/", V + "asiatisk/", V + "italiensk/", V + "tex-mex/", V + "pizza/", V + "gratang/", V + "biffar/", V + "burgare/", V + "risotto/", V + "curry/", V + "bonor/", V + "halloumi/", V + "tofu/", V + "svamp/"], 220],
+  ["vego", "Vegetariskt", [V + "middag/", V + "huvudratt/", V + "gryta/", V + "wok/", V + "soppa/", V, V + "linser/", V + "sallad/", V + "paj/", V + "indisk/", V + "asiatisk/", V + "italiensk/", V + "tex-mex/", V + "pizza/", V + "gratang/", V + "biffar/", V + "burgare/", V + "risotto/", V + "curry/", V + "bonor/", V + "halloumi/", V + "tofu/", V + "svamp/"], 220],
   ["vegan", "Veganskt", ["/recept/vegan/", "/recept/vegan/vegetarisk/"], 40, ["vego"]],
   ["vegopasta", "Vegopasta", [V + "pasta/", V + "lasagne/", V + "gnocchi/", V + "spaghetti/"], 50, ["vego"]],
   ["middag", "Middag", ["/recept/middag/", "/recept/vardag/", "/recept/huvudratt/"], 50],
@@ -96,6 +100,12 @@ const städa = s => String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ")
       if (!r || !r.recipeIngredient || !r.recipeInstructions) { console.warn("Ingen receptdata:", url); continue; }
       const typ = [].concat(r.recipeCategory || []).join(",");
       if (kats.every(k => BARA_MAT.has(k)) && !/huvudrätt|middag|lunch/i.test(typ) && (INTE_MAT.test(typ) || INTE_MAT_NAMN.test(r.name || ""))) { console.log("– hoppar över (" + typ + "):", städa(r.name)); continue; }
+      let katsUt = kats;
+      if (kats.some(k => VEGO_KATS.has(k)) && r.recipeIngredient.some(i => KÖTT.test(i) && !VEGO_OK.test(i))) {
+        katsUt = kats.filter(k => !VEGO_KATS.has(k));
+        console.log("– inte vegetariskt:", städa(r.name));
+        if (!katsUt.length) continue;
+      }
       const idm = /-(\d+)\/?$/.exec(url);
       const n = r.nutrition || {};
       recept.push({
@@ -110,7 +120,7 @@ const städa = s => String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ")
         yield: städa([].concat(r.recipeYield || [])[0] || ""),
         kcal: tal(n.calories), protein: tal(n.proteinContent), fat: tal(n.fatContent), carbs: tal(n.carbohydrateContent),
         typ,
-        cats: kats,
+        cats: katsUt,
         ing: r.recipeIngredient.map(städa).filter(Boolean),
         steps: steg(r.recipeInstructions),
       });
